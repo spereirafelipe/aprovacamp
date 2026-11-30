@@ -16,7 +16,7 @@ function derive(){
   const ok=a.chosen_index===q.correct_index,prevRow=prev.rows.at(-1);
   const stage=ok?(prevRow?.ok?prev.stage+(prevRow.day!==d?1:0):1):0;
   const xp=ok&&!prev.rows.some(r=>r.day===d&&r.xp>0)?(prevRow&&!prevRow.ok?15:prevRow&&prevRow.due<=at?10:5):0;
-  const row={...a,ok,day:d,stage,xp,due:at+86400000*(ok?[1,3,7,14][Math.min(stage-1,3)]:1)};
+  const row={...a,ok,day:d,stage,xp,due:ok&&prevRow?.ok&&prevRow.day===d?prevRow.due:at+86400000*(ok?[1,3,7,14][Math.min(stage-1,3)]:1)};
   by.set(q.id,{rows:[...prev.rows,row],stage,last:row});all.push(row)
  }
  return {by,all};
