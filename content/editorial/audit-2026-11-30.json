@@ -1,0 +1,207 @@
+{
+  "date": "2026-11-30",
+  "status": "revisao_ia_preliminar",
+  "totals": {
+    "manter": 7,
+    "base": 19,
+    "reformular": 12,
+    "reter": 1
+  },
+  "records": [
+    {
+      "id": "c1",
+      "disposition": "reter",
+      "review": "C defensável no plano pedagógico; conferir art. 14 da LDB: participação dos profissionais na elaboração e participação da comunidade em conselhos não são idênticas. Referência genérica; já bloqueada."
+    },
+    {
+      "id": "c2",
+      "disposition": "base",
+      "review": "D: concessão. Reconhecimento direto, não interpretação complexa; nível 1–2; fonte gramatical específica necessária."
+    },
+    {
+      "id": "c3",
+      "disposition": "reformular",
+      "review": "B: intervenção e acompanhamento. A/D/E são caricaturas. Comparar devolutivas pedagogicamente plausíveis; nível atual superestimado se usado como desafio."
+    },
+    {
+      "id": "c4",
+      "disposition": "base",
+      "review": "C: 35/50. Grupos iguais permitem média simples. Comentários B/D apenas negam; não serve sozinho como evidência de média ponderada."
+    },
+    {
+      "id": "e1",
+      "disposition": "base",
+      "review": "D: information gap. Única opção interativa e longa. Quase isomorfa a ac05-0022; referência direta pendente."
+    },
+    {
+      "id": "e2",
+      "disposition": "base",
+      "review": "C: concessão. Alternativas contradizem texto de modo explícito; quase isomorfa a ac05-0024."
+    },
+    {
+      "id": "p1",
+      "disposition": "base",
+      "review": "C: finalidade/interlocutor/circulação. Distratores absolutizam aspectos isolados; correta mais completa."
+    },
+    {
+      "id": "p2",
+      "disposition": "base",
+      "review": "B: encapsulamento. Mesma estrutura de ac05-0020; diversificar texto e referência."
+    },
+    {
+      "id": "s1",
+      "disposition": "base",
+      "review": "B: P=Q/t. Pressupõe potência efetivamente transferida, água comparável e pressão constante. Bom fundamento; distratores diretos."
+    },
+    {
+      "id": "s2",
+      "disposition": "base",
+      "review": "C: reprodução diferencial. A/B/E repetem concepção de alteração dirigida/individual. Introduzir mecanismos concorrentes em variante."
+    },
+    {
+      "id": "s3",
+      "disposition": "base",
+      "review": "D: conservação de massa no sistema fechado; qualificação da balança adequada. A/C pouco plausíveis."
+    },
+    {
+      "id": "ac05-0001",
+      "disposition": "base",
+      "review": "B: art. 14 I. Distratores C/D/E frágeis; conferir texto consolidado e data normativa."
+    },
+    {
+      "id": "ac05-0002",
+      "disposition": "reformular",
+      "review": "D: as duas medidas. Nível 4 superestimado; leitura direta da norma. Explorar instâncias e atribuições em caso concreto."
+    },
+    {
+      "id": "ac05-0003",
+      "disposition": "reformular",
+      "review": "A: casos contrastantes e nova verificação. Única ação claramente formativa e longa; incluir intervenções concorrentes plausíveis."
+    },
+    {
+      "id": "ac05-0004",
+      "disposition": "reformular",
+      "review": "D: devolutiva acionável. Contraste produtivo, porém B/C fáceis; nível 4 questionável. Comparar feedbacks específicos."
+    },
+    {
+      "id": "ac05-0005",
+      "disposition": "base",
+      "review": "C: ressalva/concessão. Correta extensa; outras relações facilmente descartadas."
+    },
+    {
+      "id": "ac05-0006",
+      "disposition": "reformular",
+      "review": "E: autorrelato não sustenta atribuição causal exclusiva. Única alternativa longa e cautelosa; equilibrar forma e força das inferências."
+    },
+    {
+      "id": "ac05-0007",
+      "disposition": "base",
+      "review": "B: 25%. Bons erros de denominador/razão; explicitar no comentário de 60% a confusão entre diferença absoluta e percentual."
+    },
+    {
+      "id": "ac05-0008",
+      "disposition": "manter",
+      "review": "C: 54/75=72%. Distratores A/B/E correspondem a erros plausíveis. Nível 4 possivelmente 2–3."
+    },
+    {
+      "id": "ac05-0009",
+      "disposition": "base",
+      "review": "D: metade, assumindo calor específico aproximadamente constante. Explicitar aproximação em variante."
+    },
+    {
+      "id": "ac05-0010",
+      "disposition": "manter",
+      "review": "A: 40CA=20CB. Distratores discriminam confusão de capacidade/massa e razão; nível 2–3 provável."
+    },
+    {
+      "id": "ac05-0011",
+      "disposition": "reformular",
+      "review": "B: seleção compatível com dados. A/D/E são concepções próximas; diversificar mecanismos concorrentes."
+    },
+    {
+      "id": "ac05-0012",
+      "disposition": "manter",
+      "review": "E: efeito fundador. Mecanismos concorrentes produtivos, porém E única explicação longa; nivelar forma."
+    },
+    {
+      "id": "ac05-0013",
+      "disposition": "manter",
+      "review": "C: 4 mol H2O e H2 em excesso. Distratores cruzam cálculo e limitante; aprofundar o mecanismo de cada erro."
+    },
+    {
+      "id": "ac05-0014",
+      "disposition": "reformular",
+      "review": "D: 0,10 mol de CO2=4,4 g. Única opção que respeita conservação e menciona CO2; cálculo não é necessário para eliminar demais. Construir alternativas quantitativas."
+    },
+    {
+      "id": "ac05-0015",
+      "disposition": "base",
+      "review": "B: matéria pode ciclar; energia disponível diminui. A/C/D/E excessivamente absolutos; próximo item com dados de produção e respiração."
+    },
+    {
+      "id": "ac05-0016",
+      "disposition": "reformular",
+      "review": "D: 15%. Comentário de 6,7% impreciso: razão inversa 12000/1800=6,67 (666,7%), não 6,7%. Corrigir em item sucessor; gabarito permanece correto."
+    },
+    {
+      "id": "ac05-0017",
+      "disposition": "manter",
+      "review": "C: alta renovação compatível com estoque baixo. Boa distinção estoque/fluxo; nivelar alternativas e explicitar unidade de produção."
+    },
+    {
+      "id": "ac05-0018",
+      "disposition": "reformular",
+      "review": "B: interlocução/finalidade da carta aberta. Distratores absolutizam mudanças; comparar critérios discursivos e linguísticos concorrentes."
+    },
+    {
+      "id": "ac05-0019",
+      "disposition": "reformular",
+      "review": "D: contexto, suporte e recursos verbais/visuais. Correta mais longa e abrangente; alternativas artificialmente restritas."
+    },
+    {
+      "id": "ac05-0020",
+      "disposition": "base",
+      "review": "D: encapsulamento. Paralela a p2; diversificar famílias."
+    },
+    {
+      "id": "ac05-0021",
+      "disposition": "manter",
+      "review": "B: duas possuidoras possíveis. Ambiguidade genuína; A/D representam erros gramaticais, C/E fracas; nível 2–3."
+    },
+    {
+      "id": "ac05-0022",
+      "disposition": "base",
+      "review": "C: informação faltante. Única tarefa com troca efetiva, quase idêntica a e1; criar variante com alternativas todas interativas."
+    },
+    {
+      "id": "ac05-0023",
+      "disposition": "reformular",
+      "review": "E: feedback focalizado após tarefa. Distratores extremos; fonte sobre information gap insuficiente para fundamentar timing da correção."
+    },
+    {
+      "id": "ac05-0024",
+      "disposition": "base",
+      "review": "A: concessão. Quase duplicação semântica de e2; variar estrutura discursiva."
+    },
+    {
+      "id": "ac05-0025",
+      "disposition": "reformular",
+      "review": "D: limite de atribuição causal. Texto não identifica intervenção, mencionada somente na resposta correta; completar premissa e nivelar alternativas."
+    },
+    {
+      "id": "ac05-0026",
+      "disposition": "base",
+      "review": "B: although introduz oração finita concessiva. Bom reconhecimento de conectores e classes."
+    },
+    {
+      "id": "ac05-0027",
+      "disposition": "base",
+      "review": "C: despite + sintagma nominal. Distratores alteram sentido evidentemente; distinguir forma entre opções semanticamente próximas."
+    },
+    {
+      "id": "ac05-0028",
+      "disposition": "manter",
+      "review": "E: ponto e vírgula e however. B representa comma splice; A/C confundem classes. Forma e sentido; nível 2–3 plausível."
+    }
+  ]
+}
