@@ -5,7 +5,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const names={comum:'Trilha compartilhada',ciencias:'Ciências',portugues:'Português específico',ingles:'Inglês específico'};
 let sb,uid=null,profile=null,questions=[],attempts=[],seq=[],pos=0,selected=null,pending=null,busy=false,mode='',started=0,earned=0,screen='login',epoch=0;
 const msg=s=>{status.textContent=s||''};
-const day=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(t));
+const day=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
 const today=()=>day(Date.now());
 const qmap=()=>new Map(questions.map(q=>[q.id,q]));
 function derive(){
@@ -25,7 +25,7 @@ const stats=()=>derive();
 const last=(d,q)=>d.by.get(q.id)?.last;
 const due=(d,q)=>!!last(d,q)&&last(d,q).due<=Date.now();
 const error=(d,q)=>!!last(d,q)&&!last(d,q).ok;
-function reset(){epoch++;uid=null;profile=null;questions=[];attempts=[];seq=[];pending=null;selected=null;busy=false;}
+function reset(){tab='journey';epoch++;uid=null;profile=null;questions=[];attempts=[];seq=[];pending=null;selected=null;busy=false;}
 function login(note=''){
  screen='login';app.innerHTML='<h1>Dois professores.<br><em>Uma missão.</em></h1><p>Entre na sua conta individual para sincronizar seus estudos.</p><form id="login" class="card"><label for="email">E-mail</label><input id="email" type="email" required autocomplete="username"><label for="pass">Senha</label><input id="pass" type="password" required autocomplete="current-password"><button class="primary" type="submit">Entrar</button></form><p>Contas liberadas pelo administrador do projeto. Não envie sua senha pelo chat.</p><a href="local.html">Abrir versão local 0.1 (sem sincronização)</a>';msg(note);
  $('login').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;const button=e.target.querySelector('button');button.disabled=true;msg('Autenticando…');try{const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});$('pass').value='';if(error)throw error;await boot();}catch{if(screen==='login')msg('Não foi possível entrar. Confira o e-mail, a senha e a liberação da conta.');}finally{busy=false;button.disabled=false;}});
@@ -43,19 +43,52 @@ async function boot(){
  if(e!==epoch)return;if(pe||!pr){reset();await sb.auth.signOut({scope:'local'});login('Conta ainda não autorizada no AprovaCamp.');return}
  profile=pr;try{await load();if(e===epoch)home()}catch{if(e===epoch){screen='blocked';app.innerHTML='<h2>Não foi possível carregar seus dados.</h2><button data-a="retry">Tentar novamente</button><button data-a="logout">Sair</button>';msg('Nenhuma resposta foi alterada.');}}
 }
+let tab='journey';
+function metrics(d,now=Date.now()){
+ const days=new Set(d.all.map(r=>r.day)),xp=d.all.reduce((a,r)=>a+r.xp,0);
+ let streak=0,offset=0;const dateAt=i=>day(now-i*86400000);
+ if(!days.has(dateAt(0))&&days.has(dateAt(1)))offset=1;
+ while(days.has(dateAt(offset+streak)))streak++;
+ const recovered=d.all.filter(r=>r.xp===15).length;
+ return {xp,streak,days:days.size,level:1+Math.floor(xp/100),levelProgress:xp%100,recovered,correct:d.all.filter(r=>r.ok).length};
+}
+const tracksFor=()=>profile.pathway==='ciencias'?['comum','ciencias']:['comum','portugues','ingles'];
+const glyph={comum:'◎',ciencias:'✳',portugues:'Aa',ingles:'EN'};
+const meter=(value,label)=>'<div class="bar" role="progressbar" aria-label="'+esc(label)+'" aria-valuenow="'+Math.round(value)+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+Math.min(100,Math.max(0,value))+'%"></i></div>';
+const action=(a,v,t,cls='')=>'<button class="'+cls+'" data-a="'+a+'" data-v="'+esc(v)+'">'+t+'</button>';
+function topics(d,t){
+ const groups=new Map();
+ questions.filter(q=>q.track_id===t).forEach(q=>{if(!groups.has(q.topic))groups.set(q.topic,[]);groups.get(q.topic).push(q)});
+ return [...groups].map(([topic,qs],i)=>{
+  const seen=qs.filter(q=>last(d,q)).length,correct=qs.filter(q=>last(d,q)?.ok).length;
+  const state=!seen?'Novo':correct===qs.length?'Praticado':'Em prática';
+  return '<div class="node"><span class="node-dot '+(correct===qs.length?'done':'')+'">'+(correct===qs.length?'✓':String(i+1).padStart(2,'0'))+'</span><button class="topic" data-a="start" data-v="topic:'+esc(qs[0].id)+'"><strong>'+esc(topic)+'</strong><small>'+state+' · '+seen+'/'+qs.length+' exploradas</small><span class="topic-arrow">→</span></button></div>';
+ }).join('');
+}
+function badges(m,d){
+ const rules=[['01','Primeiro passo','Responder à primeira questão',d.all.length>=1],['02','Missão iniciada','Acertar uma questão',m.correct>=1],['03','Virada de jogo','Recuperar um erro com XP de revisão',m.recovered>=1],['04','Ritmo de estudo','Estudar em 3 dias consecutivos',m.streak>=3],['05','Centenário','Conquistar 100 XP',m.xp>=100],['06','Explorador','Praticar todas as trilhas disponíveis',tracksFor().every(t=>questions.some(q=>q.track_id===t&&last(d,q)))]];
+ return rules.map(([n,t,desc,ok])=>'<article class="achievement '+(ok?'unlocked':'')+'"><div class="medal">'+(ok?'✓':n)+'</div><div><strong>'+t+'</strong><small>'+desc+'</small><small class="state">'+(ok?'Conquistada':'Em construção')+'</small></div></article>').join('');
+}
 function home(){
- screen='home';pending=null;let d=stats(),r=d.all,goal=profile.daily_goal,n=new Set(r.filter(x=>x.day===today()).map(x=>x.question_id)).size,xp=r.reduce((s,x)=>s+x.xp,0);
- const tracks=profile.pathway==='ciencias'?['comum','ciencias']:['comum','portugues','ingles'];
- app.innerHTML='<h1>Olá, '+esc(profile.display_name)+'</h1><div class="grid"><button data-a="refresh">Atualizar da nuvem</button><button data-a="logout">Sair da conta</button></div><div class="stats"><span><b>'+xp+'</b>XP</span><span><b>'+(r.length?Math.round(100*r.filter(x=>x.ok).length/r.length)+'%':'—')+'</b>Acertos</span><span><b>'+Math.min(n,goal)+'/'+goal+'</b>Meta diária</span></div><div class="card"><h2>Missão diária</h2><div class="bar"><i style="width:'+Math.min(100,100*n/goal)+'%"></i></div><p>Revisões, erros e conteúdos novos.</p><button class="primary" data-a="start" data-v="daily">Começar missão</button></div><div class="grid"><button data-a="start" data-v="review">Revisões vencidas · '+questions.filter(q=>due(d,q)).length+'</button><button data-a="start" data-v="errors">Caderno de erros · '+questions.filter(q=>error(d,q)).length+'</button></div><h2>Suas trilhas</h2>'+tracks.map(t=>'<button data-a="start" data-v="'+t+'">'+names[t]+' · '+questions.filter(q=>q.track_id===t&&last(d,q)).length+'/'+questions.filter(q=>q.track_id===t).length+'</button>').join('')+'<button data-a="export">Exportar meu histórico JSON</button><p>O histórico na nuvem é independente do modo local 0.1.</p>';
+ screen='home';pending=null;const d=stats(),m=metrics(d),r=d.all,goal=profile.daily_goal,n=new Set(r.filter(x=>x.day===today()).map(x=>x.question_id)).size,percent=Math.min(100,100*n/goal),review=questions.filter(q=>due(d,q)).length,errors=questions.filter(q=>error(d,q)).length;
+ let body='';
+ if(tab==='journey'){
+ body='<div class="mission"><div class="eyebrow">MISSÃO DE HOJE</div><h2>'+(n>=goal?'Meta concluída!':'Um passo mais perto.')+'</h2><p>'+Math.min(n,goal)+' de '+goal+' questões praticadas hoje</p>'+meter(percent,'Meta diária')+action('start',n>=goal?'review':'daily',n>=goal?'Revisar conteúdos':'Continuar missão','primary')+'</div><div class="quick-grid">'+action('start','review','<span class="quick-icon">↻</span><strong>'+review+'</strong><small>Revisões vencidas</small>','quick')+action('start','errors','<span class="quick-icon">✎</span><strong>'+errors+'</strong><small>Caderno de erros</small>','quick')+'</div><div class="section-heading"><h2>Seu mapa de estudos</h2><small>Trilhas abertas · pratique no seu ritmo</small></div>'+tracksFor().map(t=>{const qs=questions.filter(q=>q.track_id===t),seen=qs.filter(q=>last(d,q)).length;return '<section class="track track-'+t+'"><div class="track-head"><div class="track-glyph">'+glyph[t]+'</div><div><h3>'+names[t]+'</h3><small>'+seen+' de '+qs.length+' questões exploradas</small></div></div>'+meter(qs.length?100*seen/qs.length:0,'Cobertura da trilha')+'<div class="path">'+topics(d,t)+'</div>'+action('start',t,'Praticar trilha completa →','secondary')+'</section>'}).join('');
+ }else if(tab==='progress'){
+ body='<section class="card"><div class="eyebrow">EVOLUÇÃO</div><h2>Nível '+m.level+'</h2><p>'+m.levelProgress+' / 100 XP para o próximo nível</p>'+meter(m.levelProgress,'Próximo nível')+'<div class="stats"><span><b>'+m.days+'</b>Dias ativos</span><span><b>'+r.length+'</b>Respostas</span><span><b>'+(r.length?Math.round(100*m.correct/r.length)+'%':'—')+'</b>Acertos</span></div></section><h2>Conquistas</h2><div class="achievements">'+badges(m,d)+'</div><p class="note">Cobertura, acertos e XP não são medidas de domínio. As conquistas são calculadas com o histórico disponível; a de sequência indica a sequência atual.</p>';
+ }else{
+ body='<section class="card"><h2>Minha conta</h2><p>'+esc(profile.display_name)+' · '+(profile.pathway==='ciencias'?'Ciências':'Português e Inglês')+'</p>'+action('refresh','','Atualizar da nuvem','secondary')+action('export','','Exportar meu histórico JSON','secondary')+action('logout','','Sair da conta','secondary')+'</section><section class="card"><h2>Instalar o AprovaCamp</h2><p>Use o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial, quando disponível. No iPhone, use Compartilhar → Adicionar à Tela de Início.</p><button data-a="install" class="primary">Instalar / ver instruções</button><p class="note">O modo nuvem exige internet. Dados pessoais e respostas não são armazenados no cache offline.</p><a href="local.html">Versão local 0.1 (histórico independente)</a></section>';
+ }
+ app.innerHTML='<div class="welcome"><div><div class="eyebrow">JORNADA PRÉ-EDITAL · CAMPINAS</div><h1>Olá, '+esc(profile.display_name)+'.</h1></div><span class="level">NÍVEL '+m.level+'</span></div><div class="scoreboard"><div><span class="score-icon">✦</span><b>'+m.xp+'</b><small>XP total</small></div><div><span class="score-icon warm">◈</span><b>'+m.streak+'</b><small>Dias seguidos</small></div><div><span class="score-icon">◎</span><b>'+(r.length?Math.round(100*m.correct/r.length)+'%':'—')+'</b><small>Acertos</small></div></div><nav class="tabs" aria-label="Áreas do aplicativo">'+[['journey','Jornada'],['progress','Evolução'],['settings','Conta']].map(([id,label])=>'<button data-a="tab" data-v="'+id+'" aria-current="'+(tab===id?'page':'false')+'">'+label+'</button>').join('')+'</nav>'+body;
  msg('Sincronizado · '+attempts.length+' respostas na conta');
 }
 async function start(v){
- await load();let d=stats();seq=questions.filter(q=>v==='review'?due(d,q):v==='errors'?error(d,q):v==='daily'?!last(d,q)||last(d,q).day!==today():q.track_id===v);
- const rank=q=>due(d,q)?0:error(d,q)?1:!last(d,q)?2:3;seq.sort((a,b)=>rank(a)-rank(b)||a.id.localeCompare(b.id));if(v==='daily')seq=seq.slice(0,profile.daily_goal);
+ await load();let d=stats();const topic=v.startsWith('topic:')?questions.find(q=>q.id===v.slice(6)):null;seq=questions.filter(q=>v==='review'?due(d,q):v==='errors'?error(d,q):v==='daily'?!last(d,q)||last(d,q).day!==today():topic?q.track_id===topic.track_id&&q.topic===topic.topic:q.track_id===v);
+ const rank=q=>due(d,q)?0:error(d,q)?1:!last(d,q)?2:3;seq.sort((a,b)=>rank(a)-rank(b)||a.id.localeCompare(b.id));if(v==='daily'){const done=new Set(d.all.filter(x=>x.day===today()).map(x=>x.question_id)).size;seq=seq.slice(0,Math.max(0,profile.daily_goal-done));}
  if(!seq.length){home();msg('Nenhuma questão disponível neste modo agora.');return}mode=['daily','review','errors'].includes(v)?v:'track';pos=0;selected=null;pending=null;earned=0;started=Date.now();quiz();
 }
 function quiz(){
- screen='quiz';const q=seq[pos];app.innerHTML='<button data-a="home" '+(pending?'disabled':'')+'>← Início</button><p>'+esc(names[q.track_id])+' · '+esc(q.topic)+' · '+(pos+1)+'/'+seq.length+'</p><div class="bar"><i style="width:'+((pos+(selected!==null?1:0))/seq.length*100)+'%"></i></div><h2>'+esc(q.prompt)+'</h2>'+q.options.map((a,i)=>'<button data-a="answer" data-v="'+i+'" '+(selected!==null?'disabled class="'+(i===q.correct_index?'good':i===selected?'bad':'')+'"':pending?'disabled':'')+'>'+String.fromCharCode(65+i)+'. '+esc(a)+'</button>').join('')+(selected===null?(pending?'<button class="primary" data-a="retryAnswer">Repetir salvamento</button><p>A resposta permanece pendente até confirmação do servidor.</p>':''):'<div class="card"><h2>'+(selected===q.correct_index?'Correto!':'Vamos entender o erro.')+'</h2>'+q.feedback.map((f,i)=>'<p>'+String.fromCharCode(65+i)+(i===q.correct_index?' ✓':'')+' — '+esc(f)+'</p>').join('')+'<small>'+esc(q.source_ref)+'</small></div><button class="primary" data-a="next">'+(pos===seq.length-1?'Concluir':'Próxima questão')+'</button>');
+ screen='quiz';const q=seq[pos];app.innerHTML='<button class="back" data-a="home" '+(pending?'disabled':'')+'>← Jornada</button><p class="eyebrow">'+esc(names[q.track_id])+' · '+esc(q.topic)+' · '+(pos+1)+'/'+seq.length+'</p><div class="bar"><i style="width:'+((pos+(selected!==null?1:0))/seq.length*100)+'%"></i></div><h2>'+esc(q.prompt)+'</h2>'+q.options.map((a,i)=>'<button data-a="answer" data-v="'+i+'" class="option '+(selected!==null?(i===q.correct_index?'good':i===selected?'bad':''):'')+'" '+(selected!==null||pending?'disabled':'')+'><span class="letter">'+String.fromCharCode(65+i)+'</span><span>'+esc(a)+'</span></button>').join('')+(selected===null?(pending?'<button class="primary" data-a="retryAnswer">Repetir salvamento</button><p>A resposta permanece pendente até confirmação do servidor.</p>':''):'<div class="card"><h2>'+(selected===q.correct_index?'Correto!':'Vamos entender o erro.')+'</h2>'+q.feedback.map((f,i)=>'<p>'+String.fromCharCode(65+i)+(i===q.correct_index?' ✓':'')+' — '+esc(f)+'</p>').join('')+'<small>'+esc(q.source_ref)+'</small></div><button class="primary" data-a="next">'+(pos===seq.length-1?'Concluir':'Próxima questão')+'</button>');
 }
 async function answer(i){
  if(selected!==null)return;const q=seq[pos];if(!pending){if(!Number.isInteger(i)||i<0||i>4)return;pending={id:crypto.randomUUID(),user_id:uid,question_id:q.id,question_version:q.version,chosen_index:i,duration_ms:Math.min(86400000,Math.max(0,Date.now()-started)),mode};}
@@ -71,6 +104,8 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]'
  else if(a==='retry')await boot();
  else if(a==='refresh'||a==='home'){await load();home()}
  else if(a==='start')await start(v);
+ else if(a==='tab'&&['journey','progress','settings'].includes(v)){tab=v;home()}
+ else if(a==='install'){if(installPrompt){const prompt=installPrompt;installPrompt=null;await prompt.prompt();await prompt.userChoice;}else msg('No menu do navegador, procure Instalar aplicativo ou Adicionar à tela inicial.');}
  else if(a==='answer')await answer(Number(v));
  else if(a==='retryAnswer')await answer();
  else if(a==='next'){if(++pos<seq.length){selected=null;pending=null;started=Date.now();quiz();msg('')}else{screen='result';app.innerHTML='<h1>Treino concluído!</h1><div class="card"><h2>'+seq.length+' questões · +'+earned+' XP</h2><p>Respostas salvas e revisões calculadas.</p></div><button class="primary" data-a="home">Voltar à jornada</button>';msg('')}}
@@ -82,4 +117,8 @@ async function init(){
  sb.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'&&uid){reset();login('Sessão encerrada.');}});
  try{const {data}=await sb.auth.getSession();if(data.session)await boot();else login()}catch{login('Não foi possível restaurar a sessão. Entre novamente.')}
 }
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
+window.addEventListener('appinstalled',()=>{installPrompt=null;});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 init();
