@@ -1,0 +1,8 @@
+# Alpha 0.8 — jornada cooperativa
+- Convite direcionado pelo UUID voluntariamente compartilhado. Sem diretório ou senha compartilhada. Destinatário precisa aceitar; qualquer participante pode encerrar.
+- Missão semanal de cinco itens comuns elegíveis e distintos, fixados no banco por ID e versão. Segunda a domingo, fuso America/Sao_Paulo. Não substitui itens alterados silenciosamente.
+- Metas fixas por pessoa: 3 dias de prática, 10 pares questão/dia distintos e 5 itens comuns respondidos após criação da missão. Meta conjunta exige ambos atingirem sua parte e publicarem o indicador. Sem ranking ou novo XP.
+- Indicadores opt-in por parceiro e semana, snapshots manuais calculados no servidor. Dias e questões-dia abrangem trilhas autorizadas; desafio exige versão correspondente e tentativa após criação. Parceiro vê apenas agregados autorizados, não notas, textos ou respostas. Revogação remove acesso futuro, não cópias já feitas; semana nova exige consentimento novo. Desvincular bloqueia acesso à missão e agregados do outro.
+- RLS nas três tabelas, triggers security invoker, privilégios mínimos, nenhuma mudança nas políticas individuais. Sem novos serviços pagos.
+- Testes SQL em transação revertida: convite sem autoaceite, bloqueio antes do aceite, missão, contagens canônicas, privacidade de tentativas e perfis, terceiro isolado, alteração indevida rejeitada, revogação parcial/total e encerramento. Testes JS de semana, deduplicação, versões, metas e consentimento.
+- Pendências: segundo perfil real, teste ponta a ponta, metas editáveis, notificações e sincronização automática de indicadores. Migração registrada no Supabase.
