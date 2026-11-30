@@ -29,7 +29,7 @@ const stats=()=>derive();
 const last=(d,q)=>d.by.get(q.id)?.last;
 const due=(d,q)=>!!last(d,q)&&last(d,q).due<=Date.now();
 const error=(d,q)=>!!last(d,q)&&!last(d,q).ok;
-function reset(){mapSelection=null;studioUI?.reset();rewardUI?.reset();spaceThemeOverride=null;cpReset();wrReset();simReset();tab='journey';confidence=null;missionReasons=new Map();epoch++;uid=null;profile=null;questions=[];allQuestions=[];attempts=[];seq=[];pending=null;selected=null;busy=false;}
+function reset(){sgReset();mapSelection=null;studioUI?.reset();rewardUI?.reset();spaceThemeOverride=null;cpReset();wrReset();simReset();tab='journey';confidence=null;missionReasons=new Map();epoch++;uid=null;profile=null;questions=[];allQuestions=[];attempts=[];seq=[];pending=null;selected=null;busy=false;}
 function login(note=''){
  screen='login';app.innerHTML='<section class="login-hero"><div class="eyebrow">PREPARAÇÃO PARA CONCURSOS · CAMPINAS</div><img class="login-art" src="icons/journey.svg" alt=""><h1>Preparação inteligente.<br><em>Estudo com estratégia.</em></h1><p>Questões, revisões, simulados e produção escrita em um só lugar.</p></section><form id="login" class="card login-card"><div class="eyebrow">SEU ESPAÇO DE ESTUDO</div><h2>Boas-vindas!</h2><p>Entre na sua conta individual para sincronizar seus estudos.</p><label for="email">E-mail</label><input id="email" type="email" required autocomplete="username"><label for="pass">Senha</label><input id="pass" type="password" required autocomplete="current-password"><label class="remember-control"><input id="remember" type="checkbox"><span><strong>Manter conectado neste dispositivo</strong><small>Use apenas em dispositivos pessoais. A senha não será armazenada pelo app.</small></span></label><button class="primary" type="submit">Entrar</button></form><p>Contas liberadas pelo administrador do projeto. Não envie sua senha pelo chat.</p><a href="local.html">Abrir versão local 0.1 (sem sincronização)</a>';msg(note);
  $('login').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;const button=e.target.querySelector('button');button.disabled=true;msg('Autenticando…');try{authStore.choose($('remember').checked);const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});$('pass').value='';if(error)throw error;await boot();}catch{if(screen==='login')msg('Não foi possível entrar. Confira o e-mail, a senha, a liberação da conta ou as permissões de armazenamento do navegador.');}finally{busy=false;button.disabled=false;}});
@@ -96,7 +96,7 @@ function home(){
  }else if(tab==='space'){
  body=(studioUI?studioUI.render(profile.pathway,currentSpaceTheme()):ACExperience.render(m,d,questions,tracksFor(),profile.pathway,currentSpaceTheme()))+(rewardUI?rewardUI.render():'');
  }else if(tab==='coop'){
- body=cpPanel();
+ body=sgPanel()+'<details class="card sg-legacy"><summary>Parcerias individuais · modo anterior</summary>'+cpPanel()+'</details>';
  }else if(tab==='writing'){
  body=wrPanel();
  }else if(tab==='simulations'){
@@ -134,15 +134,16 @@ async function answer(i){
 async function logout(){const {error}=await sb.auth.signOut({scope:'local'});if(error)throw error;authStore.clear();reset();login('Sessão encerrada neste dispositivo.');}
 async function download(){const owner=uid,e=epoch;const own=q=>q.eq('user_id',owner).order('created_at').order('id');const [exportAttempts,exportSimulations,exportVersions,exportReviews,exportAwards,exportPreferences,exportStudio]=await Promise.all([...['attempts','simulation_runs','writing_versions','writing_reviews'].map(t=>readAll(t,own)),readAll('reward_awards',q=>q.eq('user_id',owner).order('reward_id')),readAll('reward_preferences',q=>q.eq('user_id',owner)),readAll('studio_inventory',q=>q.eq('user_id',owner).order('item_id'))]);if(e!==epoch||uid!==owner)return;const blob=new Blob([JSON.stringify({version:5,exported_at:new Date().toISOString(),profile:{display_name:profile.display_name,pathway:profile.pathway},attempts:exportAttempts,simulations:exportSimulations,writing_versions:exportVersions,writing_reviews:exportReviews,reward_awards:exportAwards,reward_preferences:exportPreferences,studio_inventory:exportStudio},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='aprovacamp-historico.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 app.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||busy)return;const a=b.dataset.a,v=b.dataset.v;if((a==='next'||a==='rewardPreview')&&rewardUI?.preferences()?.sound)rewardUI.prime();busy=true;b.disabled=true;try{
- if(a.startsWith('cp'))await cpHandle(a,v);
+ if(a.startsWith('sg'))await sgHandle(a,v);
+ else if(a.startsWith('cp'))await cpHandle(a,v);
  else if(a.startsWith('wr'))await wrHandle(a,v);
  else if(a.startsWith('sim'))await simHandle(a,v);
  else if(a==='logout')await logout();
  else if(a==='retry')await boot();
- else if(a==='refresh'||a==='home'){const e=epoch;await load();await rewardUI?.load();if(e!==epoch)return;if(tab==='space'||a==='refresh')await studioUI?.load();if(e!==epoch)return;if(tab==='coop')await cpLoad();if(e===epoch)home()}
+ else if(a==='refresh'||a==='home'){const e=epoch;await load();await rewardUI?.load();if(e!==epoch)return;if(tab==='space'||a==='refresh')await studioUI?.load();if(e!==epoch)return;if(tab==='coop'){await cpLoad();if(e===epoch)await sgLoad()}if(e===epoch)home()}
  else if(a==='start')await start(v);
  else if(a==='mapAxis'&&tab==='journey'){mapSelection=ACAdventure.selected(ACAdventure.model(questions,stats(),tracksFor(),Adaptive),v)?.id||null;home();$('adv-detail-title')?.focus();}
- else if(a==='tab'&&['journey','progress','space','simulations','writing','coop','settings'].includes(v)){tab=v;if(v==='simulations')await simLoad();if(v==='writing')await wrLoad();if(v==='coop'){await load();await cpLoad()}if(['progress','space','settings'].includes(v))await rewardUI?.load();if(v==='space'&&uid)await studioUI?.load();if(uid&&profile)home()}
+ else if(a==='tab'&&['journey','progress','space','simulations','writing','coop','settings'].includes(v)){tab=v;if(v==='simulations')await simLoad();if(v==='writing')await wrLoad();if(v==='coop'){const e=epoch;await load();if(e!==epoch)return;await cpLoad();if(e!==epoch)return;await sgLoad()}if(['progress','space','settings'].includes(v))await rewardUI?.load();if(v==='space'&&uid)await studioUI?.load();if(uid&&profile)home()}
  else if(a==='spaceTheme'&&['midnight','botanical','lavender'].includes(v)){if(!await rewardUI?.set('theme',v)){msg('Não foi possível salvar o tema na nuvem. Tente sincronizar.');return}ACExperience.setTheme(uid,v,spaceStore());home()}
  else if(a==='studioRefresh'&&tab==='space'){const e=epoch;await rewardUI?.load();if(e!==epoch)return;const ok=await studioUI?.load();if(e!==epoch)return;home();if(!ok)msg('Não foi possível sincronizar o inventário. Tente novamente.');}
  else if(a==='studioEquip'&&tab==='space'){const e=epoch,ok=await studioUI?.toggle(v);if(e!==epoch)return;home();if(!ok)msg('Não foi possível confirmar a alteração. Sincronize e tente novamente.');}
