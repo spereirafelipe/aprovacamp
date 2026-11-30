@@ -66,7 +66,7 @@ function wrDownload(w){
 }
 async function wrHandle(a,v){
  if(a==='wrMenu'){tab='writing';home()}
- else if(a==='wrRefresh'){await wrLoad();home()}
+ else if(a==='wrRefresh'){const e=epoch;await wrLoad();if(e===epoch&&uid)home()}
  else if(a==='wrResume'&&wrDraft)wrEdit();
  else if(a==='wrStart'){if(wrDraft){msg('Salve ou descarte o rascunho atual primeiro.');return}const t=wrTopics.find(t=>t.id+'@'+t.version===v);if(t){wrDraft={topic:t,parent:null,body:'',note:''};wrEdit()}}
  else if(a==='wrDiscard'&&!wrPending){if(window.confirm('Descartar o texto ainda não salvo?')){wrDraft=null;wrStore();home()}}

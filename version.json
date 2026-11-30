@@ -1,4 +1,4 @@
 {
-  "version": "0.10.4",
-  "notes": "Salas de estudo, desafios semanais e troféus coletivos com compartilhamento voluntário."
+  "version": "0.11.0",
+  "notes": "Polimento de interface, navegação por teclado, sincronização e desempenho."
 }

@@ -41,7 +41,7 @@ function cpPanel(){
  html+='<section class="card"><h2>O que compartilhar?</h2><p>Por padrão, tudo fica privado. Escolha os indicadores desta semana. A publicação inclui o progresso semanal já registrado, não suas respostas, notas ou textos.</p>'+[['share_days','cpDays','Dias de prática'],['share_practice','cpPractice','Quantidade de questões-dia'],['share_challenge','cpChallengeFlag','Progresso no desafio comum']].map(([flag,id,label])=>'<label class="cp-check"><input type="checkbox" id="'+id+'" '+(mine?.[flag]?'checked':'')+'> '+esc(label)+'</label>').join('')+cpBtn('cpPublish','','Publicar / atualizar indicadores escolhidos','primary')+cpBtn('cpRevoke','','Revogar todos os indicadores desta semana','secondary')+'<p class="note">A publicação é manual e expira para o parceiro ao final da semana. Revogue a qualquer momento. Cópias já feitas por outra pessoa não podem ser apagadas pelo sistema.</p></section>';
  return html;
 }
-async function cpRefresh(){await load();await cpLoad();if(uid){tab='coop';home()}}
+async function cpRefresh(){const e=epoch;await load();if(e!==epoch)return;await cpLoad();if(e===epoch&&uid){tab='coop';home()}}
 async function cpHandle(a,v){
  if(!uid||!profile)return;
  if(a==='cpRefresh'){await cpRefresh();return}
