@@ -1,4 +1,4 @@
 {
-  "version": "0.9.5",
-  "notes": "Gerenciamento de atualizações com proteção de atividades em andamento."
+  "version": "0.10.0",
+  "notes": "Sessão opcional persistente, Capi e espaço de estudos evolutivo."
 }

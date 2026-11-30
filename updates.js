@@ -1,6 +1,6 @@
 'use strict';
 const ACUpdates=(()=>{
- const VERSION='0.9.5',INTERVAL=300000,THROTTLE=20000;
+ const VERSION='0.10.0',INTERVAL=300000,THROTTLE=20000;
  function parse(v){return typeof v==='string'&&/^(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})\.(0|[1-9]\d{0,3})$/.test(v)?v.split('.').map(Number):null}
  function compare(a,b){const x=parse(a),y=parse(b);if(!x||!y)return null;for(let i=0;i<3;i++)if(x[i]!==y[i])return Math.sign(x[i]-y[i]);return 0}
  function release(raw){if(!raw||!parse(raw.version))throw Error('Versão inválida');return {version:raw.version,notes:typeof raw.notes==='string'?raw.notes.slice(0,240):''}}
