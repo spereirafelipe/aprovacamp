@@ -1,0 +1,3 @@
+alter table public.questions add column if not exists content_meta jsonb not null default '{}'::jsonb;
+alter table public.questions add constraint questions_ac05_review_gate check (id not like 'ac05-%' or (jsonb_typeof(content_meta)='object' and (not published or (coalesce(content_meta->>'review_status','') in ('revisao_ia','revisao_humana') and coalesce(content_meta->>'review_date','')<>'' and coalesce(content_meta->>'skill','')<>'' and source_url is not null and normative_status in ('nao_aplicavel','vigente') and (normative_status<>'vigente' or coalesce(content_meta->>'normative_check','')<>'')))));
+

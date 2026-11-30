@@ -1,0 +1,10 @@
+begin;
+revoke insert,update on public.profiles from authenticated;
+revoke update(display_name,pathway,daily_goal) on public.profiles from authenticated;
+drop policy profiles_insert on public.profiles;
+drop policy profiles_update on public.profiles;
+drop policy questions_read on public.questions;
+create policy questions_read on public.questions for select to authenticated using (published and exists (select 1 from public.profiles p where p.user_id=(select auth.uid()) and (track_id='comum' or (p.pathway='ciencias' and track_id='ciencias') or (p.pathway='linguagens' and track_id in ('portugues','ingles')))));
+drop policy tracks_read on public.tracks;
+create policy tracks_read on public.tracks for select to authenticated using (exists (select 1 from public.profiles p where p.user_id=(select auth.uid()) and (id='comum' or (p.pathway='ciencias' and id='ciencias') or (p.pathway='linguagens' and id in ('portugues','ingles')))));
+commit;
