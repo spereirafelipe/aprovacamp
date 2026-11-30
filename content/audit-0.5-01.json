@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "batch": "0.5-piloto-01",
+  "status": "revisao_ia; revisão humana pendente",
+  "counts": {
+    "comum": 8,
+    "ciencias": 9,
+    "portugues": 4,
+    "ingles": 7
+  },
+  "answers": [
+    3,
+    7,
+    6,
+    8,
+    4
+  ],
+  "items": 28,
+  "checklist": [
+    "IDs e enunciados únicos no lote",
+    "cinco alternativas distintas",
+    "feedback para cada alternativa",
+    "gabarito único declarado e revisado editorialmente pela IA",
+    "competência existente na matriz",
+    "referência complementar rastreável",
+    "legislação vigente verificada quando utilizada",
+    "nenhuma questão oficial copiada"
+  ],
+  "limitations": [
+    "dificuldade estimada, não calibrada",
+    "sem revisão humana independente",
+    "nenhuma estatística histórica por tema inferida",
+    "não inclui ainda legislação municipal"
+  ]
+}

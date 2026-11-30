@@ -1,0 +1,192 @@
+[
+  {
+    "track": "comum",
+    "axis": "Português geral",
+    "competencies": [
+      "Interpretação",
+      "Coesão e coerência",
+      "Semântica e argumentação",
+      "Morfossintaxe e norma-padrão"
+    ],
+    "target": 60,
+    "priority": 3,
+    "history": "2022;2023;2016"
+  },
+  {
+    "track": "comum",
+    "axis": "Pedagogia",
+    "competencies": [
+      "Gestão democrática",
+      "Avaliação formativa",
+      "Currículo e PPP",
+      "Tendências pedagógicas",
+      "Aprendizagem e desenvolvimento",
+      "Planejamento e trabalho docente",
+      "Alfabetização e letramento"
+    ],
+    "target": 75,
+    "priority": 3,
+    "history": "2022;2023;2016"
+  },
+  {
+    "track": "comum",
+    "axis": "Legislação e inclusão",
+    "competencies": [
+      "LDB",
+      "ECA",
+      "BNCC",
+      "Educação inclusiva",
+      "Direitos humanos e diversidade",
+      "EJA"
+    ],
+    "target": 45,
+    "priority": 3,
+    "history": "2022;2023"
+  },
+  {
+    "track": "comum",
+    "axis": "Campinas",
+    "competencies": [
+      "Diretrizes curriculares municipais",
+      "Avaliação na rede",
+      "Bases legais da SME",
+      "Cadernos temáticos"
+    ],
+    "target": 35,
+    "priority": 3,
+    "history": "2022;2023"
+  },
+  {
+    "track": "comum",
+    "axis": "Blocos variáveis",
+    "competencies": [
+      "Matemática",
+      "Raciocínio lógico",
+      "Informática",
+      "Atualidades"
+    ],
+    "target": 25,
+    "priority": 1,
+    "history": "2022;2023;2016 (atualidades)"
+  },
+  {
+    "track": "ciencias",
+    "axis": "Vida e evolução",
+    "competencies": [
+      "Evolução",
+      "Ecologia",
+      "Genética",
+      "Fisiologia humana",
+      "Saúde e microbiologia",
+      "Reprodução e sexualidade",
+      "Diversidade dos seres vivos"
+    ],
+    "target": 65,
+    "priority": 3,
+    "history": "2022;2023;2016"
+  },
+  {
+    "track": "ciencias",
+    "axis": "Matéria e energia",
+    "competencies": [
+      "Química",
+      "Termologia",
+      "Mecânica",
+      "Eletricidade e óptica"
+    ],
+    "target": 45,
+    "priority": 3,
+    "history": "2022;2023;2016"
+  },
+  {
+    "track": "ciencias",
+    "axis": "Terra e Universo",
+    "competencies": [
+      "Astronomia",
+      "Geociências e clima"
+    ],
+    "target": 20,
+    "priority": 3,
+    "history": "2022;2023;2016"
+  },
+  {
+    "track": "ciencias",
+    "axis": "Ensino de Ciências",
+    "competencies": [
+      "Investigação científica",
+      "Ciência, tecnologia e sociedade",
+      "Didática de Ciências e BNCC"
+    ],
+    "target": 30,
+    "priority": 3,
+    "history": "2022;2023;2016"
+  },
+  {
+    "track": "portugues",
+    "axis": "Texto e discurso",
+    "competencies": [
+      "Gêneros discursivos",
+      "Coesão",
+      "Semântica e argumentação",
+      "Intertextualidade",
+      "Leitura e produção textual"
+    ],
+    "target": 35,
+    "priority": 3,
+    "history": "2022"
+  },
+  {
+    "track": "portugues",
+    "axis": "Língua em uso",
+    "competencies": [
+      "Variação linguística",
+      "Morfossintaxe",
+      "Oralidade e escrita",
+      "Norma-padrão e ortografia"
+    ],
+    "target": 30,
+    "priority": 3,
+    "history": "2022"
+  },
+  {
+    "track": "portugues",
+    "axis": "Literatura e didática",
+    "competencies": [
+      "Formação do leitor",
+      "Literatura",
+      "Ensino de Português",
+      "Multiletramentos"
+    ],
+    "target": 35,
+    "priority": 3,
+    "history": "2022"
+  },
+  {
+    "track": "ingles",
+    "axis": "Language in use",
+    "competencies": [
+      "Reading",
+      "Vocabulary in context",
+      "Grammar in use",
+      "Cohesion and discourse",
+      "Phonology"
+    ],
+    "target": 40,
+    "priority": 3,
+    "history": "2022;2023;2016"
+  },
+  {
+    "track": "ingles",
+    "axis": "Language teaching",
+    "competencies": [
+      "Communicative approach",
+      "Task-based learning",
+      "Interculturality and ELF",
+      "Teaching children and adolescents",
+      "Assessment and literacy"
+    ],
+    "target": 60,
+    "priority": 3,
+    "history": "2022;2023;2016"
+  }
+]
