@@ -153,5 +153,10 @@ async function init(){
 let installPrompt=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
 window.addEventListener('appinstalled',()=>{installPrompt=null;});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
-init();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>{});
+function acUpdateState(){
+ let storedSim=false,storedWriting=false;
+ if(uid){try{const s=sessionStorage.getItem(simKey()),w=sessionStorage.getItem(wrStorageKey());storedSim=!!s&&s!=='null';storedWriting=!!w&&w!=='null'}catch{/* memory state is still checked */}}
+ return {screen,busy,pending:!!pending,wrPending:!!wrPending,wrReviewPending:!!wrReviewPending,simDraft:!!simDraft,wrDraft:!!wrDraft,storedSim,storedWriting,loginInput:screen==='login'&&!!($('email')?.value||$('pass')?.value)};
+}
+init().finally(()=>{if(typeof ACUpdates!=='undefined')ACUpdates.mount({getState:acUpdateState})});
