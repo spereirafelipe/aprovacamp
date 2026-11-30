@@ -1,7 +1,7 @@
 'use strict';
 const Adaptive=(()=>{
  const DAY=86400000;
- const config=Object.freeze({version:'0.4.0',diagnosticLimit:40,stableMinItems:3,stableMinDays:3,stableMinDelayedItems:2,stableMinRecent:.8,stableMinRetention:.75});
+ const config=Object.freeze({version:'0.9.1',diagnosticLimit:40,stableMinItems:3,stableMinDays:3,stableMinDelayedItems:2,stableMinRecent:.8,stableMinRetention:.75});
  const key=q=>JSON.stringify([q.track_id,q.competency||q.topic]);
  function evidence(qs,d,now=Date.now()){
   const groups=new Map();
@@ -49,7 +49,7 @@ const Adaptive=(()=>{
     const target=g.state==='stable'?4:g.state==='attention'?2:2.5;
     return (kind==='review'?30:kind==='weak'?24:10)+(l&&!l.ok?12:0)+(l?.confidence>=4&&!l.ok?4:0)+(l&&l.due<=now?Math.min(12,(now-l.due)/DAY*2):0)+(g.state==='attention'?9:0)+(diagnostic&&g.distinct===0?8:0)-Math.abs((Number(q.difficulty)||2)-target)*1.5-(tracks.get(q.track_id)||0)*12-(comps.get(key(q))||0)*20-(previous?.track_id===q.track_id?7:0)-(previous&&key(previous)===key(q)?12:0);
    }
-   avail.sort((a,b)=>score(b)-score(a)||a.id.localeCompare(b.id));const q=avail[0],kind=bucket(q);used.add(q.id);tracks.set(q.track_id,(tracks.get(q.track_id)||0)+1);comps.set(key(q),(comps.get(key(q))||0)+1);previous=q;
+   let q=avail[0],best=score(q);for(let i=1;i<avail.length;i++){const candidate=avail[i],s=score(candidate);if(s>best||s===best&&candidate.id.localeCompare(q.id)<0){q=candidate;best=s}}const kind=bucket(q);used.add(q.id);tracks.set(q.track_id,(tracks.get(q.track_id)||0)+1);comps.set(key(q),(comps.get(key(q))||0)+1);previous=q;
    out.push({q,kind,reason:kind==='diagnostic'?'Primeiro contato: ampliar a amostra do diagnóstico.':kind==='review'?'Revisão agendada: testar a retenção.':kind==='weak'?'Retomar uma dificuldade recente.':'Novo conteúdo: ampliar a cobertura.'});return true;
   }
   if(diagnostic){while(out.length<limit&&choose(['diagnostic'])){}return out}

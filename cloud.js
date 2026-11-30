@@ -3,21 +3,23 @@ const app=document.querySelector('#app'), status=document.querySelector('#status
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const names={comum:'Trilha compartilhada',ciencias:'Ciências',portugues:'Português específico',ingles:'Inglês específico'};
-let sb,uid=null,profile=null,questions=[],attempts=[],seq=[],pos=0,selected=null,pending=null,busy=false,mode='',started=0,earned=0,screen='login',epoch=0;
+let sb,uid=null,profile=null,questions=[],allQuestions=[],attempts=[],seq=[],pos=0,selected=null,pending=null,busy=false,mode='',started=0,earned=0,screen='login',epoch=0;
 const msg=s=>{status.textContent=s||''};
-const day=t=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(t)).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
+const dayFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'});
+const day=t=>{const p=Object.fromEntries(dayFormat.formatToParts(new Date(t)).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
 const today=()=>day(Date.now());
-const qmap=()=>new Map(questions.map(q=>[q.id,q]));
+const eligibleQuestion=q=>q.published!==false&&['vigente','nao_aplicavel'].includes(q.normative_status||'nao_aplicavel');
+const qmap=()=>new Map([...allQuestions,...questions].map(q=>[q.id,q]));
 function derive(){
  const by=new Map(), all=[];const qm=qmap();
  for(const a of [...attempts].sort((a,b)=>Date.parse(a.created_at)-Date.parse(b.created_at)||a.id.localeCompare(b.id))){
   const q=qm.get(a.question_id);if(!q||q.version!==a.question_version)continue;
-  const at=Date.parse(a.created_at),d=day(at),prev=by.get(q.id)||{rows:[],stage:0};
+  const at=Date.parse(a.created_at);if(!Number.isFinite(at)||a.mode==='simulation')continue;const d=day(at),prev=by.get(q.id)||{rows:[],stage:0,xpDays:new Set()};
   const ok=a.chosen_index===q.correct_index,prevRow=prev.rows.at(-1);
   const stage=ok?(prevRow?.ok?prev.stage+(prevRow.day!==d&&at>=prevRow.due?1:0):1):0;
-  const xp=ok&&!prev.rows.some(r=>r.day===d&&r.xp>0)?(prevRow&&!prevRow.ok?15:prevRow&&prevRow.due<=at?10:5):0;
+  const xp=ok&&!prev.xpDays.has(d)?(prevRow&&!prevRow.ok?15:prevRow&&prevRow.due<=at?10:5):0;
   const row={...a,ok,day:d,stage,xp,due:ok&&prevRow?.ok&&at<prevRow.due?prevRow.due:at+86400000*(ok?[1,3,7,14][Math.min(stage-1,3)]:1)};
-  by.set(q.id,{rows:[...prev.rows,row],stage,last:row});all.push(row)
+  if(xp>0)prev.xpDays.add(d);prev.rows.push(row);prev.stage=stage;prev.last=row;by.set(q.id,prev);all.push(row)
  }
  return {by,all};
 }
@@ -25,7 +27,7 @@ const stats=()=>derive();
 const last=(d,q)=>d.by.get(q.id)?.last;
 const due=(d,q)=>!!last(d,q)&&last(d,q).due<=Date.now();
 const error=(d,q)=>!!last(d,q)&&!last(d,q).ok;
-function reset(){cpReset();wrReset();simReset();tab='journey';confidence=null;missionReasons=new Map();epoch++;uid=null;profile=null;questions=[];attempts=[];seq=[];pending=null;selected=null;busy=false;}
+function reset(){cpReset();wrReset();simReset();tab='journey';confidence=null;missionReasons=new Map();epoch++;uid=null;profile=null;questions=[];allQuestions=[];attempts=[];seq=[];pending=null;selected=null;busy=false;}
 function login(note=''){
  screen='login';app.innerHTML='<h1>Dois professores.<br><em>Uma missão.</em></h1><p>Entre na sua conta individual para sincronizar seus estudos.</p><form id="login" class="card"><label for="email">E-mail</label><input id="email" type="email" required autocomplete="username"><label for="pass">Senha</label><input id="pass" type="password" required autocomplete="current-password"><button class="primary" type="submit">Entrar</button></form><p>Contas liberadas pelo administrador do projeto. Não envie sua senha pelo chat.</p><a href="local.html">Abrir versão local 0.1 (sem sincronização)</a>';msg(note);
  $('login').addEventListener('submit',async e=>{e.preventDefault();if(busy)return;busy=true;const button=e.target.querySelector('button');button.disabled=true;msg('Autenticando…');try{const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('pass').value});$('pass').value='';if(error)throw error;await boot();}catch{if(screen==='login')msg('Não foi possível entrar. Confira o e-mail, a senha e a liberação da conta.');}finally{busy=false;button.disabled=false;}});
@@ -34,7 +36,7 @@ async function readAll(table,query){
  const items=[];for(let offset=0;;offset+=500){let request=query(sb.from(table).select('*')).range(offset,offset+499);const {data,error}=await request;if(error)throw error;items.push(...data);if(data.length<500)return items;}
 }
 async function load(){
- const current=uid,e=epoch;const [qs,as]=await Promise.all([readAll('questions',q=>q.eq('published',true).order('id')),readAll('attempts',q=>q.eq('user_id',current).order('created_at').order('id'))]);if(uid!==current||e!==epoch)throw Error('Sessão alterada');questions=qs;attempts=as;
+ const current=uid,e=epoch;const [qs,as]=await Promise.all([readAll('questions',q=>q.eq('published',true).order('id')),readAll('attempts',q=>q.eq('user_id',current).order('created_at').order('id'))]);if(uid!==current||e!==epoch)throw Error('Sessão alterada');allQuestions=qs;questions=qs.filter(eligibleQuestion);attempts=as;
 }
 async function boot(){
  const e=++epoch;msg('Carregando conta…');const {data,error}=await sb.auth.getUser();if(e!==epoch)return;if(error||!data.user){reset();login('Entre para continuar.');return}
@@ -94,7 +96,7 @@ function home(){
  }else if(tab==='simulations'){
  body=simPanel();
  }else{
- body='<section class="card"><h2>Minha conta</h2><p>'+esc(profile.display_name)+' · '+(profile.pathway==='ciencias'?'Ciências':'Português e Inglês')+'</p>'+action('refresh','','Atualizar da nuvem','secondary')+action('export','','Exportar meu histórico JSON','secondary')+action('logout','','Sair da conta','secondary')+'</section><section class="card"><h2>Instalar o AprovaCamp</h2><p>Use o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial, quando disponível. No iPhone, use Compartilhar → Adicionar à Tela de Início.</p><button data-a="install" class="primary">Instalar / ver instruções</button><p class="note">O modo nuvem exige internet. Dados pessoais e respostas não são armazenados no cache offline.</p><a href="local.html">Versão local 0.1 (histórico independente)</a></section>';
+ body='<section class="card"><h2>Minha conta</h2><p>'+esc(profile.display_name)+' · '+(profile.pathway==='ciencias'?'Ciências':'Português e Inglês')+'</p>'+action('refresh','','Atualizar da nuvem','secondary')+action('export','','Exportar histórico e textos privados (JSON)','secondary')+action('logout','','Sair da conta','secondary')+'</section><section class="card"><h2>Instalar o AprovaCamp</h2><p>Use o menu do navegador e escolha Instalar aplicativo ou Adicionar à tela inicial, quando disponível. No iPhone, use Compartilhar → Adicionar à Tela de Início.</p><button data-a="install" class="primary">Instalar / ver instruções</button><p class="note">O modo nuvem exige internet. Dados pessoais e respostas não são armazenados no cache offline.</p><a href="local.html">Versão local 0.1 (histórico independente)</a></section>';
  }
  app.innerHTML='<div class="welcome"><div><div class="eyebrow">JORNADA PRÉ-EDITAL · CAMPINAS</div><h1>Olá, '+esc(profile.display_name)+'.</h1></div><span class="level">NÍVEL '+m.level+'</span></div><div class="scoreboard"><div><span class="score-icon">✦</span><b>'+m.xp+'</b><small>XP total</small></div><div><span class="score-icon warm">◈</span><b>'+m.streak+'</b><small>Dias seguidos</small></div><div><span class="score-icon">◎</span><b>'+(r.length?Math.round(100*m.correct/r.length)+'%':'—')+'</b><small>Acertos</small></div></div><nav class="tabs" aria-label="Áreas do aplicativo">'+[['journey','Jornada'],['progress','Evolução'],['simulations','Simulados'],['writing','Escrita'],['coop','Dupla'],['settings','Conta']].map(([id,label])=>'<button data-a="tab" data-v="'+id+'" aria-current="'+(tab===id?'page':'false')+'">'+label+'</button>').join('')+'</nav>'+body;
  msg('Sincronizado · '+attempts.length+' respostas na conta');
@@ -120,11 +122,11 @@ async function answer(i){
  if(selected!==null)return;const q=seq[pos];if(!pending){if(!Number.isInteger(i)||i<0||i>4)return;pending={id:crypto.randomUUID(),user_id:uid,question_id:q.id,question_version:q.version,chosen_index:i,confidence,duration_ms:Math.min(86400000,Math.max(0,Date.now()-started)),mode};}
  const record=pending,e=epoch;quiz();msg('Salvando resposta na nuvem…');
  const {data,error:failure}=await sb.from('attempts').insert(record).select('*').single();if(e!==epoch)return;let saved=data;
- if(failure){if(failure.code==='23505'){const result=await sb.from('attempts').select('*').eq('id',record.id).maybeSingle();if(e!==epoch)return;saved=result.data;if(!saved||saved.user_id!==uid||saved.question_id!==record.question_id||saved.question_version!==record.question_version||saved.chosen_index!==record.chosen_index)throw Error('Resposta não confirmada');}else throw failure;}
+ if(failure){if(failure.message?.includes('question not eligible')){pending=null;await load();home();msg('Esta questão não está mais disponível para treino. Nenhuma resposta nova foi registrada.');return}if(failure.code==='23505'){const result=await sb.from('attempts').select('*').eq('id',record.id).maybeSingle();if(e!==epoch)return;saved=result.data;if(!saved||saved.user_id!==uid||saved.question_id!==record.question_id||saved.question_version!==record.question_version||saved.chosen_index!==record.chosen_index)throw Error('Resposta não confirmada');}else throw failure;}
  if(!saved)throw Error('Resposta não confirmada');if(!attempts.some(a=>a.id===saved.id))attempts.push(saved);selected=record.chosen_index;pending=null;earned+=stats().all.find(r=>r.id===saved.id)?.xp||0;quiz();msg('Resposta salva na nuvem.');
 }
 async function logout(){try{await sb.auth.signOut({scope:'local'})}finally{reset();login('Sessão encerrada.');}}
-function download(){const blob=new Blob([JSON.stringify({version:2,profile:{display_name:profile.display_name,pathway:profile.pathway},attempts},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='aprovacamp-historico.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+async function download(){const owner=uid,e=epoch;const own=q=>q.eq('user_id',owner).order('created_at').order('id');const [exportAttempts,exportSimulations,exportVersions,exportReviews]=await Promise.all(['attempts','simulation_runs','writing_versions','writing_reviews'].map(t=>readAll(t,own)));if(e!==epoch||uid!==owner)return;const blob=new Blob([JSON.stringify({version:3,exported_at:new Date().toISOString(),profile:{display_name:profile.display_name,pathway:profile.pathway},attempts:exportAttempts,simulations:exportSimulations,writing_versions:exportVersions,writing_reviews:exportReviews},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='aprovacamp-historico.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 app.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]');if(!b||busy)return;const a=b.dataset.a,v=b.dataset.v;busy=true;b.disabled=true;try{
  if(a.startsWith('cp'))await cpHandle(a,v);
  else if(a.startsWith('wr'))await wrHandle(a,v);
@@ -139,7 +141,7 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]'
  else if(a==='answer')await answer(Number(v));
  else if(a==='retryAnswer')await answer();
  else if(a==='next'){if(++pos<seq.length){selected=null;pending=null;confidence=null;started=Date.now();quiz();msg('')}else{screen='result';app.innerHTML='<h1>Treino concluído!</h1><div class="card"><h2>'+seq.length+' questões · +'+earned+' XP</h2><p>Respostas salvas e revisões calculadas.</p></div><button class="primary" data-a="home">Voltar à jornada</button>';msg('')}}
- else if(a==='export')download();
+ else if(a==='export'){if(window.confirm('Exportar seu histórico, incluindo textos e correções privadas, para este dispositivo?'))await download();}
  }catch(err){msg(a.startsWith('cp')?(err instanceof Error?err.message:'Operação cooperativa não confirmada. Atualize e tente novamente.'):a.startsWith('wr')?(err instanceof Error?err.message:'Não foi possível concluir a operação de escrita.'):a.startsWith('sim')?'Não foi possível concluir a operação. Se houver entrega pendente, retome e tente novamente.':pending?'Não foi possível confirmar o salvamento. Use Repetir salvamento quando a conexão voltar.':'Falha de conexão ou sessão. Tente novamente.');}finally{busy=false;b.disabled=false;}});
 async function init(){
  if(!window.supabase){app.innerHTML='<h2>Não foi possível carregar a conexão.</h2><p>Recarregue a página ou use a versão local.</p><a href="local.html">Modo local 0.1</a>';return}
