@@ -10,7 +10,8 @@ const list=(x,n)=>Array.isArray(x)&&x.length===n&&x.every(v=>str(v));
 const date=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s;
 const canon=x=>Array.isArray(x)?'['+x.map(canon).join(',')+']':isObj(x)?'{'+Object.keys(x).sort().map(k=>JSON.stringify(k)+':'+canon(x[k])).join(',')+'}':JSON.stringify(x);
 function evidence(catalog){return new Map(catalog.records.filter(r=>r.status==='trecho_verificado').flatMap(r=>r.evidence.filter(e=>e.use==='conteudo'&&!r.hold_evidence?.includes(e.id)).map(e=>[r.id+':'+e.id,{...e,ref:r.id+':'+e.id,url:r.url,citation:r.id+':'+e.id+' | '+e.locator,normative:r.normative===true}])));}
-function audit(items,matrix,catalog,existing=[]){
+function audit(items,matrix,catalog,existing=[],revision=REVISION){
+ if(!/^[a-f0-9]{40}$/.test(revision))throw Error('Revisão inválida.');
  const errors=[],warnings=[],counts={},seenIds=new Set(),seenPrompts=new Set(),families=new Map(),known=new Map(),evid=evidence(catalog),skills=new Set(matrix.flatMap(m=>m.competencies.map(c=>m.track+'|'+c)));
  if(!Array.isArray(existing)||existing.some(q=>!isObj(q)||!str(q.id)||!str(q.prompt)))return {errors:['Catálogo atual inválido: exporte todas as questões com metadados.'],warnings,counts};
  function index(q){seenIds.add(q.id);seenPrompts.add(norm(q.prompt));known.set(q.id,q);const m=q.content_meta;if(m?.family_id){const a=families.get(m.family_id)||[];a.push(q);families.set(m.family_id,a)}}
@@ -26,7 +27,7 @@ function audit(items,matrix,catalog,existing=[]){
   if(!Number.isInteger(q.correct_index)||q.correct_index<0||q.correct_index>4||!Number.isInteger(q.difficulty)||q.difficulty<1||q.difficulty>5)err('Gabarito ou dificuldade inválido');
   if(q.origin!=='autoral'||q.target_board!=='FCC'||q.version!==1||q.published!==false||q.study_enabled!==true||q.reviewed_at!==null)err('Somente rascunho autoral FCC versão 1, reviewed_at nulo');
   if(!['vigente','nao_aplicavel','revisar'].includes(q.normative_status))err('Status normativo inválido');
-  if(m.editorial_schema!==2||m.catalog_revision!==REVISION||!/^CF-[0-9]{3,6}$/.test(m.batch||'')||!/^([A-Z0-9][A-Z0-9_-]{3,59})$/.test(m.family_id||'')||!/^([a-z0-9][a-z0-9_-]{2,59})$/.test(m.author_id||''))err('Esquema, revisão do catálogo, lote, família ou autor inválido');
+  if(m.editorial_schema!==2||m.catalog_revision!==revision||!/^CF-[0-9]{3,6}$/.test(m.batch||'')||!/^([A-Z0-9][A-Z0-9_-]{3,59})$/.test(m.family_id||'')||!/^([a-z0-9][a-z0-9_-]{2,59})$/.test(m.author_id||''))err('Esquema, revisão do catálogo, lote, família ou autor inválido');
   if(!['recordar','compreender','aplicar','analisar','avaliar'].includes(m.cognitive)||!['reconhecimento','aplicacao','transferencia'].includes(m.variant)||!['direta','caso','proposicoes','dados','texto'].includes(m.format)||!['rascunho','revisao_ia'].includes(m.review_status)||!str(m.skill,5)||!str(m.context_signature,12)||!str(m.solution,10))err('Metadados pedagógicos incompletos');
   if(!Array.isArray(m.evidence_ids)||m.evidence_ids.length<1||m.evidence_ids.length>8||new Set(m.evidence_ids).size!==m.evidence_ids.length)err('Lista de evidências inválida');
   else m.evidence_ids.forEach((id,i)=>{const e=evid.get(id);if(!e||!e.competencies.some(c=>c.track===q.track_id&&c.competency===q.competency))err('Evidência indisponível ou fora da competência: '+id);else{if(i===0&&(q.source_url!==e.url||q.source_ref!==e.citation))err('Referência primária divergente');if(e.normative&&q.normative_status==='nao_aplicavel')err('Fonte normativa exige controle')}});
