@@ -161,6 +161,10 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]'
  else if(a==='refresh'||a==='home'){const e=epoch;if(a==='refresh'){await load();if(e!==epoch)return;await rewardUI?.load();if(e!==epoch)return;await edUI?.load()}if(e!==epoch)return;if(a==='refresh')await studioUI?.load();if(e!==epoch)return;if(tab==='coop'){await cpLoad();if(e===epoch)await sgLoad()}if(e===epoch)home()}
  else if(a==='start')await start(v);
  else if(a==='edOpen'||a==='edAccess'||a==='edRefresh'){const e=epoch;const ok=await edUI?.load();if(e!==epoch)return;if(edUI?.access())tab='editorial';else tab='settings';home();if(!ok)msg('Não foi possível confirmar a autorização editorial.');else if(!edUI?.access())msg('Sua conta não possui autorização editorial.');}
+ else if(a==='edPlannerBack'&&tab==='editorial'){edUI?.plannerBack();home()}
+ else if(a==='edPlanner'&&tab==='editorial'){const e=epoch,result=await edUI?.plannerLoad();if(e!==epoch||result?.stale)return;home();msg(result?.note||'Planejador atualizado.')}
+ else if(a==='edPlannerBuild'&&tab==='editorial'){const result=edUI?.plannerBuild($('edPlanSize')?.value,$('edPlanMode')?.value,$('edPlanBatch')?.value);home();msg(result?.note||'Encomenda não gerada.')}
+ else if(a==='edPlannerCopy'&&tab==='editorial'){const el=$('edPlanOrder');if(!el)return;try{await navigator.clipboard.writeText(el.value);msg('Encomenda copiada.')}catch{el.focus();el.select();msg('Seleção pronta. Copie com Ctrl+C.')}}
  else if(a==='edDeskBack'&&tab==='editorial'){edUI?.deskBack();home()}
  else if(['edDesk','edDeskOpen','edDeskCorrect','edDeskPublish'].includes(a)&&tab==='editorial'){
  const e=epoch;let result;

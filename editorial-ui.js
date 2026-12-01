@@ -5,11 +5,11 @@ const ACEditorial=(()=>{
  const events={role_granted:'Autorização concedida',role_changed:'Autorização modificada',role_removed:'Autorização removida',batch_created:'Lote de planejamento criado',batch_imported:'Lote importado como rascunho'};
  const states={planning:'Planejamento',imported:'Importado',reviewing:'Em revisão',closed:'Encerrado'};
  function create({client,identity}){
-  let seq=0,state={role:'none'},ready=false,error=false,prepared=null,station=null,detail=null,desk=null,deskDetail=null;
-  function reset(){prepared=null;station=null;detail=null;desk=null;deskDetail=null;seq++;state={role:'none'};ready=false;error=false}
+  let seq=0,state={role:'none'},ready=false,error=false,prepared=null,station=null,detail=null,desk=null,deskDetail=null,plannerSnapshot=null,plannerPlan=null,plannerError='';
+  function reset(){prepared=null;station=null;detail=null;desk=null;deskDetail=null;plannerSnapshot=null;plannerPlan=null;plannerError='';seq++;state={role:'none'};ready=false;error=false}
   function same(t,id){const now=identity();return t===seq&&!!id.uid&&now.uid===id.uid&&now.epoch===id.epoch}
   async function load(){
-   const id=identity(),t=++seq;prepared=null;station=null;detail=null;desk=null;deskDetail=null;state={role:'none'};ready=false;error=false;
+   const id=identity(),t=++seq;prepared=null;station=null;detail=null;desk=null;deskDetail=null;plannerSnapshot=null;plannerPlan=null;plannerError='';state={role:'none'};ready=false;error=false;
    if(!id.uid)return false;
    try{const r=await client.rpc('ac_editorial_overview_v130');if(!same(t,id))return false;
     if(r.error||!r.data||!['admin','reviewer','none'].includes(r.data.role))throw Error('overview');
@@ -29,7 +29,7 @@ const ACEditorial=(()=>{
    }catch{if(!same(t,who))return {ok:false,stale:true};await load();return {ok:false,note:'Criação não confirmada. Atualize a lista antes de tentar novamente.'}}
   }
 
-  function discard(){prepared=null;station=null;detail=null;desk=null;deskDetail=null;seq++;}
+  function discard(){prepared=null;station=null;detail=null;desk=null;deskDetail=null;plannerSnapshot=null;plannerPlan=null;plannerError='';seq++;}
   function hasPreview(){return !!prepared}
   async function preview(batch,raw){
    prepared=null;
@@ -74,7 +74,7 @@ const ACEditorial=(()=>{
   const phases={assigned:'Aguardando resolução',resolved:'Aguardando parecer',reviewed:'Parecer registrado',cancelled:'Cancelada'};
   const outcomes={recommend:'Recomendação editorial',corrections:'Correções solicitadas'};
   const keyLetter=n=>Number.isInteger(n)&&n>=0&&n<5?'ABCDE'[n]:'—';
-  function stationBack(){station=null;detail=null;desk=null;deskDetail=null;seq++}
+  function stationBack(){station=null;detail=null;desk=null;deskDetail=null;plannerSnapshot=null;plannerPlan=null;plannerError='';seq++}
   async function stationRPC(op,payload={}){
    if(!access())return {ok:false,note:'Acesso editorial não confirmado.'};
    const who=identity(),t=++seq;
@@ -130,7 +130,7 @@ const ACEditorial=(()=>{
 
 
   const deskStates={awaiting:'Aguardando parecer',pending:'Revisão em andamento',corrections:'Correções necessárias',hold:'Retida para conferência',ready:'Apta à autorização',not_current:'Snapshot não vigente'};
-  function deskBack(){desk=null;deskDetail=null;seq++}
+  function deskBack(){desk=null;deskDetail=null;plannerSnapshot=null;plannerPlan=null;plannerError='';seq++}
   async function deskRPC(op,payload={}){
    if(!access()||state.role!=='admin')return {ok:false,note:'Acesso administrativo não confirmado.'};
    const who=identity(),t=++seq;
@@ -173,19 +173,46 @@ const ACEditorial=(()=>{
    (['corrections','ready'].includes(d.status)?'<section class="card ed-review"><h2>'+(d.status==='corrections'?'Criar correção versionada':'Autorizar publicação')+'</h2>'+(d.status==='corrections'?'<label for="edDeskDraft">JSON integral do rascunho corrigido</label><textarea id="edDeskDraft" rows="16" maxlength="65536">'+esc(JSON.stringify(d.snapshot,null,2))+'</textarea><p>Preserve campos imutáveis. A nova revisão exigirá nova resolução independente.</p>':'<p>A autorização disponibiliza esta questão aos estudos. Não é uma operação de teste.</p>')+'<label for="edDeskReason">Justificativa administrativa (20–4000 caracteres)</label><textarea id="edDeskReason" rows="4" maxlength="4000"></textarea><label class="ed-option"><input type="checkbox" id="edDeskConfirm"><span>Conferi a revisão atual e assumo a decisão administrativa.</span></label><button class="primary" data-a="'+(d.status==='corrections'?'edDeskCorrect':'edDeskPublish')+'">'+(d.status==='corrections'?'Salvar nova revisão privada':'Autorizar publicação desta questão')+'</button></section>':'<section class="card"><p>Nenhuma operação de publicação ou correção disponível neste estado.</p></section>');
   }
 
+
+  function plannerBack(){plannerSnapshot=null;plannerPlan=null;plannerError='';seq++}
+  async function plannerLoad(){
+   if(!access()||state.role!=='admin')return {ok:false,note:'Acesso administrativo não confirmado.'};
+   const who=identity(),t=++seq;plannerBack();const token=seq;station=null;detail=null;desk=null;deskDetail=null;
+   try{const r=await client.rpc('ac_editorial_planner_v134');if(!same(token,who))return {ok:false,stale:true};if(r.error){if(r.error.code==='42501')await load();throw Error(r.error.message||'consulta rejeitada')}
+    const a=ACPlanner.analyze(r.data);if(a.mismatch||a.unmatched)throw Error('Catálogo ou matriz divergente; atualize antes de encomendar.');
+    plannerSnapshot=r.data;plannerPlan=ACPlanner.plan(plannerSnapshot,{batch:ACPlanner.nextBatch(plannerSnapshot)});return {ok:true};
+   }catch(e){if(!same(token,who))return {ok:false,stale:true};plannerError=String(e.message||e).slice(0,200);return {ok:false,redraw:true,note:'Não foi possível abrir o planejador.'}}
+  }
+  function plannerBuild(size,mode,batch){
+   if(!access()||state.role!=='admin'||!plannerSnapshot)return {ok:false,note:'Consulta não confirmada.'};
+   try{plannerPlan=ACPlanner.plan(plannerSnapshot,{size:Number(size),mode,batch:String(batch).trim().toUpperCase()});plannerError='';return {ok:true,note:'Encomenda gerada. Nenhuma questão criada.'}}catch(e){plannerPlan=null;plannerError=String(e.message||e).slice(0,200);return {ok:false,redraw:true,note:plannerError}}
+  }
+  function plannerPanel(){
+   const p=plannerPlan;const top='<section class="card"><div class="eyebrow">PLANEJADOR INTELIGENTE</div><h2>Produção orientada por lacunas</h2><button class="secondary" data-a="edPlannerBack">Voltar à Central</button><button class="secondary" data-a="edPlanner">Reconsultar acervo</button><p>Somente planejamento. A IA externa recebe a encomenda; a importação continua sujeita ao Validador v2.</p></section>';
+   if(!plannerSnapshot)return top+'<section class="card"><p>'+esc(plannerError||'Consulta indisponível.')+'</p></section>';
+   const a=ACPlanner.analyze(plannerSnapshot);
+   const opt=(v,t,cur)=>'<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(t)+'</option>';
+   const controls='<section class="card ed-review"><h2>Configurar encomenda</h2><label for="edPlanBatch">Código de lote</label><input id="edPlanBatch" value="'+esc(p?.batch||ACPlanner.nextBatch(plannerSnapshot))+'"><label for="edPlanSize">Quantidade (1–40)</label><input id="edPlanSize" type="number" min="1" max="40" value="'+esc(p?.size||12)+'"><label for="edPlanMode">Distribuição</label><select id="edPlanMode">'+[['balanced','Equilibrada (5:3:2:2)'],['common','Priorizar comuns'],['science','Priorizar Ciências'],['languages','Priorizar linguagens']].map(([v,t])=>opt(v,t,p?.mode||'balanced')).join('')+'</select><button class="primary" data-a="edPlannerBuild">Gerar encomenda</button><p class="note">Até dois itens por competência no lote; apenas recortes aceitos; vagas sem suporte ficam pendentes.</p>'+(plannerError?'<p class="note">'+esc(plannerError)+'</p>':'')+'</section>';
+   const summary='<section class="card"><h2>Inventário editorial</h2><p>'+a.entries.filter(e=>e.active>0).length+'/'+a.entries.length+' competências com questão ativa · '+a.entries.filter(e=>e.sources.length).length+' com recorte aceito</p>'+a.totals.map(x=>'<article class="ed-record"><strong>'+esc(labels[x.track])+'</strong><p>'+x.active+' ativos · '+x.draft+' rascunhos · '+(x.inactive+x.held_draft)+' retidos · meta '+x.target+'</p><p>Recortes: '+x.documented+'/'+x.competencies+' competências</p></article>').join('')+'</section>';
+   const result=p?'<section class="card ed-review"><h2>'+p.slots.length+'/'+p.size+' vagas com suporte documental</h2>'+ACPlanner.TRACKS.map(t=>'<p>'+esc(labels[t])+': '+p.allocated[t]+'/'+p.requested[t]+'</p>').join('')+(p.unfilled.length?'<p class="note">Vagas não preenchidas: '+p.unfilled.reduce((n,x)=>n+x.unfilled,0)+'. Não realocadas automaticamente.</p>':'')+'<details><summary>Slots e evidências selecionados</summary>'+p.slots.map(s=>'<article class="ed-record"><strong>'+esc(s.id)+' · '+esc(s.competency)+'</strong><small>Nível '+s.difficulty+' · '+esc(s.cognitive)+' · '+esc(s.variant)+'</small><p>'+esc(s.source.citation)+'</p><small>'+s.avoidFamilies.length+' famílias conhecidas ou propostas a distinguir</small></article>').join('')+'</details>'+(p.slots.length?'<label for="edPlanOrder">Encomenda pronta para IA externa</label><textarea id="edPlanOrder" readonly rows="12">'+esc(ACPlanner.order(p))+'</textarea><button class="primary" data-a="edPlannerCopy">Copiar encomenda</button><p class="note">Reabra fontes e valide o retorno antes de importar. A encomenda não reserva IDs e não constitui aprovação.</p>':'<p>Não há encomenda válida para este recorte.</p>')+'</section>':'';
+   const gaps='<section class="card"><h2>Fila documental</h2><p>'+a.entries.filter(e=>!e.sources.length).length+' competências sem recorte utilizável no catálogo vigente.</p><details><summary>Ver todas as lacunas</summary>'+a.entries.filter(e=>!e.sources.length).map(e=>'<article class="ed-record"><strong>'+esc(e.competency)+'</strong><small>'+esc(labels[e.track])+' · '+e.active+' ativos · '+e.draft+' rascunhos · prioridade '+e.priority+'</small></article>').join('')+'</details><details><summary>Mapa completo de competências</summary>'+a.entries.map(e=>'<article class="ed-record"><strong>'+esc(e.competency)+'</strong><small>'+esc(labels[e.track])+' · '+e.active+' ativos · '+e.draft+' rascunhos · meta '+e.target+' · '+e.sources.length+' recortes · '+e.knownFamilies.length+' famílias conhecidas/propostas</small></article>').join('')+'</details></section>';
+   return top+controls+summary+result+gaps;
+  }
+
   const access=()=>ready&&state.role!=='none';
   function entry(){return access()?'<section class="card ed-entry"><div class="eyebrow">CONTENT FACTORY</div><h2>Central Editorial</h2><p>Ambiente privado · '+(state.role==='admin'?'Administração':'Revisão')+'</p><button class="primary" data-a="edOpen">Abrir Central Editorial</button></section>':error?'<section class="card"><p>Não foi possível consultar a autorização editorial.</p><button class="secondary" data-a="edAccess">Verificar acesso editorial</button></section>':''}
   function render(){
-   const head='<section class="card ed-hero"><div class="eyebrow">CONTENT FACTORY · 0.13.3</div><h1>Central Editorial</h1><p>Ambiente de produção separado da jornada de estudos.</p><button class="secondary" data-a="edRefresh">Atualizar autorização e dados</button><button class="secondary" data-a="tab" data-v="journey">Voltar à jornada</button></section>';
+   const head='<section class="card ed-hero"><div class="eyebrow">CONTENT FACTORY · 0.13.4</div><h1>Central Editorial</h1><p>Ambiente de produção separado da jornada de estudos.</p><button class="secondary" data-a="edRefresh">Atualizar autorização e dados</button><button class="secondary" data-a="tab" data-v="journey">Voltar à jornada</button></section>';
    if(!access())return head+'<section class="card"><h2>Acesso não confirmado</h2><p>Atualize ou retorne à jornada. Nenhum dado editorial é exibido.</p></section>';
+   if((plannerSnapshot||plannerError)&&state.role==='admin')return head+plannerPanel();
    if(desk&&state.role==='admin')return head+deskPanel();
    if(station)return head+stationPanel();
    if(state.role==='reviewer')return head+'<section class="card"><div class="eyebrow">REVISÃO</div><h2>Meu escopo autorizado</h2><p>'+state.tracks.map(t=>esc(labels[t])).join(' · ')+'</p><p class="note">Abra sua fila para resolver as questões atribuídas.</p><button class="primary" data-a="edStation">Abrir estação de revisão</button></section>';
-   return head+'<section class="card"><div class="eyebrow">ADMINISTRAÇÃO</div><h2>Planejamento de lotes</h2><button class="secondary" data-a="edDesk">Abrir mesa de publicação</button><button class="primary" data-a="edStation">Abrir estação de revisão</button><div class="ed-metric"><strong>'+state.batch_count+'</strong><span>lotes registrados</span></div><label for="edCode">Código do lote</label><input id="edCode" maxlength="9" placeholder="CF-001" autocomplete="off"><label for="edTitle">Título</label><input id="edTitle" maxlength="100" placeholder="Lote experimental" autocomplete="off"><button class="primary" data-a="edCreate">Criar lote vazio</button><p class="note">Crie um lote vazio para começar. A publicação exige pareceres válidos e autorização na mesa.</p></section>'+importPanel()+'<section class="card"><h2>Lotes recentes</h2>'+
+   return head+'<section class="card"><div class="eyebrow">ADMINISTRAÇÃO</div><h2>Planejamento de lotes</h2><button class="primary" data-a="edPlanner">Abrir planejador inteligente</button><button class="secondary" data-a="edDesk">Abrir mesa de publicação</button><button class="primary" data-a="edStation">Abrir estação de revisão</button><div class="ed-metric"><strong>'+state.batch_count+'</strong><span>lotes registrados</span></div><label for="edCode">Código do lote</label><input id="edCode" maxlength="9" placeholder="CF-001" autocomplete="off"><label for="edTitle">Título</label><input id="edTitle" maxlength="100" placeholder="Lote experimental" autocomplete="off"><button class="primary" data-a="edCreate">Criar lote vazio</button><p class="note">Crie um lote vazio para começar. A publicação exige pareceres válidos e autorização na mesa.</p></section>'+importPanel()+'<section class="card"><h2>Lotes recentes</h2>'+
    (state.batches.length?state.batches.map(b=>'<article class="ed-record"><strong>'+esc(b.id)+' · '+esc(b.title)+'</strong><small>'+esc(states[b.status]||b.status)+'</small></article>').join(''):'<p>Nenhum lote registrado.</p>')+
-   '</section><section class="card"><h2>Auditoria recente</h2>'+(state.events.length?state.events.map(e=>'<article class="ed-record"><strong>'+esc(events[e.event_type]||e.event_type)+(e.batch_id?' · '+esc(e.batch_id):'')+(Number.isInteger(e.item_count)?' · '+e.item_count+' itens':'')+'</strong><small>'+esc(e.created_at)+'</small></article>').join(''):'<p>Nenhum evento registrado.</p>')+'</section><section class="card"><h2>Próximas etapas</h2><p>Planejador e biblioteca serão integrados nas próximas etapas.</p></section>';
+   '</section><section class="card"><h2>Auditoria recente</h2>'+(state.events.length?state.events.map(e=>'<article class="ed-record"><strong>'+esc(events[e.event_type]||e.event_type)+(e.batch_id?' · '+esc(e.batch_id):'')+(Number.isInteger(e.item_count)?' · '+e.item_count+' itens':'')+'</strong><small>'+esc(e.created_at)+'</small></article>').join(''):'<p>Nenhum evento registrado.</p>')+'</section><section class="card"><h2>Próximas etapas</h2><p>A central documental será integrada na próxima etapa.</p></section>';
   }
-  return Object.freeze({load,reset,add,access,entry,render,preview,commitPreview,discard,hasPreview,stationList,stationOpen,stationAct,stationBack,deskList,deskOpen,deskAct,deskBack});
+  return Object.freeze({load,reset,add,access,entry,render,preview,commitPreview,discard,hasPreview,stationList,stationOpen,stationAct,stationBack,deskList,deskOpen,deskAct,deskBack,plannerLoad,plannerBuild,plannerBack});
  }
  return Object.freeze({create});
 })();
