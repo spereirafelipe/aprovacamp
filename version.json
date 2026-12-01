@@ -1,4 +1,4 @@
 {
-  "version": "0.13.1",
-  "notes": "Importador editorial privado: validação v2, prévia e importação transacional de rascunhos. Sem publicação."
+  "version": "0.13.2",
+  "notes": "Estação de revisão privada: atribuições, resolução cega, parecer e correções. Sem publicação."
 }

@@ -5,11 +5,11 @@ const ACEditorial=(()=>{
  const events={role_granted:'Autorização concedida',role_changed:'Autorização modificada',role_removed:'Autorização removida',batch_created:'Lote de planejamento criado',batch_imported:'Lote importado como rascunho'};
  const states={planning:'Planejamento',imported:'Importado',reviewing:'Em revisão',closed:'Encerrado'};
  function create({client,identity}){
-  let seq=0,state={role:'none'},ready=false,error=false,prepared=null;
-  function reset(){prepared=null;seq++;state={role:'none'};ready=false;error=false}
+  let seq=0,state={role:'none'},ready=false,error=false,prepared=null,station=null,detail=null;
+  function reset(){prepared=null;station=null;detail=null;seq++;state={role:'none'};ready=false;error=false}
   function same(t,id){const now=identity();return t===seq&&!!id.uid&&now.uid===id.uid&&now.epoch===id.epoch}
   async function load(){
-   const id=identity(),t=++seq;prepared=null;state={role:'none'};ready=false;error=false;
+   const id=identity(),t=++seq;prepared=null;station=null;detail=null;state={role:'none'};ready=false;error=false;
    if(!id.uid)return false;
    try{const r=await client.rpc('ac_editorial_overview_v130');if(!same(t,id))return false;
     if(r.error||!r.data||!['admin','reviewer','none'].includes(r.data.role))throw Error('overview');
@@ -29,7 +29,7 @@ const ACEditorial=(()=>{
    }catch{if(!same(t,who))return {ok:false,stale:true};await load();return {ok:false,note:'Criação não confirmada. Atualize a lista antes de tentar novamente.'}}
   }
 
-  function discard(){prepared=null;seq++;}
+  function discard(){prepared=null;station=null;detail=null;seq++;}
   function hasPreview(){return !!prepared}
   async function preview(batch,raw){
    prepared=null;
@@ -69,17 +69,77 @@ const ACEditorial=(()=>{
    return '<section class="card ed-import"><div class="eyebrow">IMPORTADOR V2</div><h2>Importar lote JSON</h2>'+(options.length?'<label for="edBatch">Lote em planejamento</label><select id="edBatch">'+options.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.id)+' · '+esc(b.title)+'</option>').join('')+'</select><label for="edFile">Arquivo de rascunhos JSON (opcional)</label><input id="edFile" type="file" accept=".json,application/json"><label for="edJson">Ou cole o JSON</label><textarea id="edJson" rows="5" maxlength="262144" placeholder="Array de questões do lote"></textarea><button class="primary" data-a="edPreview">Validar e visualizar prévia</button>':'<p>Crie um lote vazio antes de importar.</p>')+'<p class="note">Até 40 questões e 256 KiB por lote. Nenhum gabarito é registrado no repositório público. Não use arquivos de parecer ou aprovação.</p></section>';
   }
 
+
+  const criteria={alignment:'Alinhamento',accuracy:'Correção',cognitive_demand:'Exigência cognitiva',distractors:'Distratores',feedback:'Feedback',traceability:'Rastreabilidade'};
+  const phases={assigned:'Aguardando resolução',resolved:'Aguardando parecer',reviewed:'Parecer registrado',cancelled:'Cancelada'};
+  const outcomes={recommend:'Recomendação editorial',corrections:'Correções solicitadas'};
+  const keyLetter=n=>Number.isInteger(n)&&n>=0&&n<5?'ABCDE'[n]:'—';
+  function stationBack(){station=null;detail=null;seq++}
+  async function stationRPC(op,payload={}){
+   if(!access())return {ok:false,note:'Acesso editorial não confirmado.'};
+   const who=identity(),t=++seq;
+   try{
+    const r=await client.rpc('ac_editorial_station_v132',{op,payload});
+    if(!same(t,who))return {ok:false,stale:true};
+    if(r.error){
+     if(r.error.code==='42501'){stationBack();await load();return {ok:false,redraw:true,note:'Acesso ou atribuição indisponível. Atualize a fila.'}}
+     return {ok:false,note:'Operação rejeitada: '+String(r.error.message||'verifique a atribuição').slice(0,220)};
+    }
+    if(!r.data||typeof r.data!=='object')throw Error('invalid response');
+    return {ok:true,data:r.data};
+   }catch{if(!same(t,who))return {ok:false,stale:true};stationBack();return {ok:false,redraw:true,note:'Resultado não confirmado. Reabra a estação para verificar o estado antes de repetir.'}}
+  }
+  async function stationList(){
+   detail=null;const r=await stationRPC('list');
+   if(!r.ok){station=null;return {...r,redraw:true}}
+   if(r.data.role!==state.role||!Array.isArray(r.data.items)){stationBack();return {ok:false,redraw:true,note:'Fila não confirmada.'}}
+   station={items:r.data.items};return {ok:true,note:'Fila atualizada.'}
+  }
+  async function stationOpen(id){
+   if(state.role!=='reviewer'||!station?.items.some(x=>x.assignment_id===id&&x.current&&x.status!=='cancelled'))return {ok:false,note:'Atribuição indisponível.'};
+   const r=await stationRPC('open',{assignment_id:id});if(!r.ok)return r;
+   const d=r.data;
+   if(d.assignment_id!==id||!['assigned','resolved','reviewed'].includes(d.status)||!Array.isArray(d.options)||d.options.length!==5||typeof d.prompt!=='string'||(d.status==='assigned'&&['correct_index','solution','feedback','evidence'].some(k=>Object.hasOwn(d,k)))){stationBack();return {ok:false,redraw:true,note:'Resposta da estação inválida.'}}
+   detail=d;return {ok:true,note:'Questão aberta.'}
+  }
+  async function stationAct(op,payload){
+   const allowed=state.role==='admin'?['assign','cancel']:['resolve','exposed','review'];
+   if(!station||!allowed.includes(op))return {ok:false,note:'Operação indisponível.'};
+   if(state.role==='reviewer'&&(!detail||payload.assignment_id!==detail.assignment_id))return {ok:false,note:'Selecione a atribuição.'};
+   if(op==='resolve'&&(!Number.isInteger(payload.answer)||payload.answer<0||payload.answer>4||String(payload.reasoning||'').trim().length<10||payload.independent!==true))return {ok:false,note:'Escolha a resposta, justifique e confirme a independência.'};
+   if(op==='review'&&(!['recommend','corrections'].includes(payload.outcome)||Object.keys(criteria).some(k=>![0,1,2].includes(payload.rubric?.[k]))||String(payload.notes||'').trim().length<20||payload.human_confirmed!==true))return {ok:false,note:'Preencha todos os critérios, o parecer e a declaração humana.'};
+   const r=await stationRPC(op,payload);if(!r.ok)return r;
+   if(r.data.ok!==true)return {ok:false,note:'Operação não confirmada. Atualize a fila.'};
+   const refreshed=await stationList();if(refreshed.stale)return refreshed;
+   if(refreshed.ok&&['resolve','review'].includes(op)){const opened=await stationOpen(payload.assignment_id);if(opened.stale)return opened}
+   return {ok:true,note:op==='resolve'?'Resolução registrada e bloqueada para edição.':op==='review'?'Parecer registrado. Nenhuma publicação realizada.':op==='exposed'?'Exposição registrada; atribuição cancelada.':op==='assign'?'Questão atribuída.':'Atribuição cancelada.'};
+  }
+  function stationPanel(){
+   const top='<section class="card"><div class="eyebrow">ESTAÇÃO DE REVISÃO</div><h2>'+ (state.role==='admin'?'Distribuição por especialidade':'Minha fila')+'</h2><button class="secondary" data-a="edStationBack">Voltar à Central</button><button class="secondary" data-a="edStation">Atualizar fila</button></section>';
+   if(!station)return top;
+   if(state.role==='admin')return top+'<section class="card"><p>Somente revisores previamente autorizados e sem exposição conhecida aparecem como candidatos. Nenhum gabarito é exibido nesta lista.</p>'+ (station.items.length?station.items.map(x=>'<article class="ed-record"><strong>'+esc(x.batch)+' · '+esc(x.question_id)+'</strong><small>'+esc(labels[x.track]||x.track)+' · '+esc(x.competency)+' · revisão '+esc(x.revision)+'</small>'+(!x.current?'<p>Snapshot desatualizado; atribuição bloqueada.</p>':Array.isArray(x.candidates)&&x.candidates.length?'<label for="edCandidate-'+esc(x.revision_id)+'">Revisor habilitado</label><select id="edCandidate-'+esc(x.revision_id)+'">'+x.candidates.map(c=>'<option value="'+esc(c.id)+'">'+esc(c.name)+'</option>').join('')+'</select><button data-a="edAssign" data-v="'+esc(x.revision_id)+'" class="primary">Atribuir questão</button>':'<p class="note">Sem revisor elegível disponível.</p>')+(Array.isArray(x.assignments)?x.assignments.map(a=>'<div class="ed-review-record"><strong>'+esc(a.reviewer)+' · '+esc(phases[a.status]||a.status)+'</strong>'+(a.outcome?'<p>'+esc(outcomes[a.outcome]||a.outcome)+'</p>':'')+(a.notes?'<p class="ed-pre">'+esc(a.notes)+'</p>':'')+(a.status==='assigned'?'<button class="secondary" data-a="edCancel" data-v="'+esc(a.id)+'">Cancelar atribuição</button>':'')+'</div>').join(''):'')+'</article>').join(''):'<p>Nenhum rascunho disponível.</p>')+'</section>';
+   if(!detail)return top+'<section class="card"><h2>Questões atribuídas</h2>'+(station.items.length?station.items.map(x=>'<article class="ed-record"><strong>'+esc(x.batch)+' · '+esc(x.question_id)+'</strong><small>'+esc(labels[x.track]||x.track)+' · '+esc(x.competency)+'</small><p>'+esc(phases[x.status]||x.status)+(x.outcome?' · '+esc(outcomes[x.outcome]||x.outcome):'')+'</p>'+(x.current&&x.status!=='cancelled'?'<button class="primary" data-a="edStationOpen" data-v="'+esc(x.assignment_id)+'">Abrir questão</button>':'<p class="note">Indisponível para nova revisão.</p>')+'</article>').join(''):'<p>Nenhuma atribuição no momento.</p>')+'</section>';
+   const d=detail;
+   const question='<section class="card ed-review"><div class="eyebrow">'+esc(d.batch)+' · '+esc(d.question_id)+' · revisão '+esc(d.revision)+'</div><h2>'+esc(d.competency)+'</h2><p class="ed-pre">'+esc(d.prompt)+'</p>';
+   if(d.status==='assigned')return top+question+'<fieldset><legend>Resolução independente</legend>'+d.options.map((x,i)=>'<label class="ed-option"><input type="radio" name="edAnswer" value="'+i+'"><span>'+keyLetter(i)+'. '+esc(x)+'</span></label>').join('')+'</fieldset><label for="edReason">Justificativa (10–4000 caracteres)</label><textarea id="edReason" rows="5" maxlength="4000"></textarea><label class="ed-option"><input type="checkbox" id="edIndependent"><span>Não participei da autoria e não conheço o gabarito ou parecer deste item. Resolvi sem consultar a solução.</span></label><button data-a="edResolve" data-v="'+esc(d.assignment_id)+'" class="primary">Entregar resolução definitiva</button><button data-a="edDeclare" data-v="'+esc(d.assignment_id)+'" class="secondary">Já conheço o gabarito — declarar exposição</button><p class="note">Após a entrega não será possível modificar a resposta inicial.</p></section>';
+   const evidence=Array.isArray(d.evidence)?d.evidence:[];
+   const answerPanel=question+d.options.map((x,i)=>'<div class="ed-review-record"><strong>'+keyLetter(i)+'. '+esc(x)+(i===d.correct_index?' · Gabarito editorial':'')+(i===d.independent_answer?' · Sua resposta':'')+'</strong><p class="ed-pre">'+esc(d.feedback?.[i]||'')+'</p></div>').join('')+'<h3>Resolução registrada: '+keyLetter(d.independent_answer)+'</h3><p class="ed-pre">'+esc(d.reasoning)+'</p><h3>Solução editorial</h3><p class="ed-pre">'+esc(d.solution)+'</p></section>';
+   if(d.status==='reviewed')return top+answerPanel+'<section class="card"><h2>'+esc(outcomes[d.outcome]||d.outcome)+'</h2><p class="ed-pre">'+esc(d.notes)+'</p>'+Object.entries(criteria).map(([k,t])=>'<p>'+esc(t)+': '+esc(d.rubric?.[k])+'/2</p>').join('')+'<p class="note">Parecer registrado e imutável; não equivale à publicação.</p></section>';
+   return top+answerPanel+'<section class="card ed-review"><h2>Parecer editorial</h2>'+(d.correct_index!==d.independent_answer?'<p class="note">Divergência registrada. Solicite correções ou nova revisão; recomendação bloqueada.</p>':'')+'<fieldset><legend>Reconferência documental</legend>'+evidence.map((e,i)=>'<div class="ed-review-record"><strong>'+esc(e.citation)+'</strong>'+(typeof e.url==='string'&&/^https?:\/\/[^\s]+$/i.test(e.url)?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener noreferrer">Abrir fonte</a>':'')+'<label class="ed-option"><input type="checkbox" data-ed-evidence value="'+esc(e.id)+'"><span>Conferi este recorte e sua pertinência ao item.</span></label></div>').join('')+'</fieldset>'+ (d.normative_status==='vigente'?'<label class="ed-option"><input type="checkbox" id="edNorm"><span>Reconferi a vigência normativa hoje.</span></label>':'')+'<label class="ed-option"><input type="checkbox" id="edDiverse"><span>Confirmei a diversidade cognitiva e ausência de isomorfismo.</span></label><fieldset><legend>Rubrica (0 = insuficiente, 1 = parcial, 2 = adequado)</legend>'+Object.entries(criteria).map(([k,t])=>'<label for="edRubric-'+k+'">'+esc(t)+'</label><select id="edRubric-'+k+'"><option value="">Selecione</option><option value="0">0</option><option value="1">1</option><option value="2">2</option></select>').join('')+'</fieldset><label for="edNotes">Parecer e correções necessárias (20–4000 caracteres)</label><textarea id="edNotes" rows="6" maxlength="4000"></textarea><label for="edOutcome">Encaminhamento</label><select id="edOutcome"><option value="">Selecione</option><option value="corrections">Solicitar correções</option>'+(d.correct_index===d.independent_answer&&d.normative_status!=='revisar'?'<option value="recommend">Recomendar para futura publicação</option>':'')+'</select><label class="ed-option"><input type="checkbox" id="edHuman"><span>Realizei pessoalmente a avaliação e confirmo o parecer.</span></label><button class="primary" data-a="edReview" data-v="'+esc(d.assignment_id)+'">Registrar parecer definitivo</button><p class="note">Recomendação exige mínimo 10/12, correção e rastreabilidade 2, nenhum zero, fontes completas, independência e vigência. Não publica questões.</p></section>';
+  }
+
   const access=()=>ready&&state.role!=='none';
   function entry(){return access()?'<section class="card ed-entry"><div class="eyebrow">CONTENT FACTORY</div><h2>Central Editorial</h2><p>Ambiente privado · '+(state.role==='admin'?'Administração':'Revisão')+'</p><button class="primary" data-a="edOpen">Abrir Central Editorial</button></section>':error?'<section class="card"><p>Não foi possível consultar a autorização editorial.</p><button class="secondary" data-a="edAccess">Verificar acesso editorial</button></section>':''}
   function render(){
-   const head='<section class="card ed-hero"><div class="eyebrow">CONTENT FACTORY · 0.13.1</div><h1>Central Editorial</h1><p>Ambiente de produção separado da jornada de estudos.</p><button class="secondary" data-a="edRefresh">Atualizar autorização e dados</button><button class="secondary" data-a="tab" data-v="journey">Voltar à jornada</button></section>';
+   const head='<section class="card ed-hero"><div class="eyebrow">CONTENT FACTORY · 0.13.2</div><h1>Central Editorial</h1><p>Ambiente de produção separado da jornada de estudos.</p><button class="secondary" data-a="edRefresh">Atualizar autorização e dados</button><button class="secondary" data-a="tab" data-v="journey">Voltar à jornada</button></section>';
    if(!access())return head+'<section class="card"><h2>Acesso não confirmado</h2><p>Atualize ou retorne à jornada. Nenhum dado editorial é exibido.</p></section>';
-   if(state.role==='reviewer')return head+'<section class="card"><div class="eyebrow">REVISÃO</div><h2>Meu escopo autorizado</h2><p>'+state.tracks.map(t=>esc(labels[t])).join(' · ')+'</p><p class="note">A estação de resolução cega será disponibilizada em etapa posterior. Ainda não há atribuições nesta versão.</p></section>';
-   return head+'<section class="card"><div class="eyebrow">ADMINISTRAÇÃO</div><h2>Planejamento de lotes</h2><div class="ed-metric"><strong>'+state.batch_count+'</strong><span>lotes registrados</span></div><label for="edCode">Código do lote</label><input id="edCode" maxlength="9" placeholder="CF-001" autocomplete="off"><label for="edTitle">Título</label><input id="edTitle" maxlength="100" placeholder="Lote experimental" autocomplete="off"><button class="primary" data-a="edCreate">Criar lote vazio</button><p class="note">Crie um lote vazio para começar. A publicação continua desativada.</p></section>'+importPanel()+'<section class="card"><h2>Lotes recentes</h2>'+
+   if(station)return head+stationPanel();
+   if(state.role==='reviewer')return head+'<section class="card"><div class="eyebrow">REVISÃO</div><h2>Meu escopo autorizado</h2><p>'+state.tracks.map(t=>esc(labels[t])).join(' · ')+'</p><p class="note">Abra sua fila para resolver as questões atribuídas.</p><button class="primary" data-a="edStation">Abrir estação de revisão</button></section>';
+   return head+'<section class="card"><div class="eyebrow">ADMINISTRAÇÃO</div><h2>Planejamento de lotes</h2><button class="primary" data-a="edStation">Abrir estação de revisão</button><div class="ed-metric"><strong>'+state.batch_count+'</strong><span>lotes registrados</span></div><label for="edCode">Código do lote</label><input id="edCode" maxlength="9" placeholder="CF-001" autocomplete="off"><label for="edTitle">Título</label><input id="edTitle" maxlength="100" placeholder="Lote experimental" autocomplete="off"><button class="primary" data-a="edCreate">Criar lote vazio</button><p class="note">Crie um lote vazio para começar. A publicação continua desativada.</p></section>'+importPanel()+'<section class="card"><h2>Lotes recentes</h2>'+
    (state.batches.length?state.batches.map(b=>'<article class="ed-record"><strong>'+esc(b.id)+' · '+esc(b.title)+'</strong><small>'+esc(states[b.status]||b.status)+'</small></article>').join(''):'<p>Nenhum lote registrado.</p>')+
-   '</section><section class="card"><h2>Auditoria recente</h2>'+(state.events.length?state.events.map(e=>'<article class="ed-record"><strong>'+esc(events[e.event_type]||e.event_type)+(e.batch_id?' · '+esc(e.batch_id):'')+(Number.isInteger(e.item_count)?' · '+e.item_count+' itens':'')+'</strong><small>'+esc(e.created_at)+'</small></article>').join(''):'<p>Nenhum evento registrado.</p>')+'</section><section class="card"><h2>Próximas etapas</h2><p>Estação de revisão, publicação controlada, planejador e biblioteca. Essas operações ainda não estão habilitadas.</p></section>';
+   '</section><section class="card"><h2>Auditoria recente</h2>'+(state.events.length?state.events.map(e=>'<article class="ed-record"><strong>'+esc(events[e.event_type]||e.event_type)+(e.batch_id?' · '+esc(e.batch_id):'')+(Number.isInteger(e.item_count)?' · '+e.item_count+' itens':'')+'</strong><small>'+esc(e.created_at)+'</small></article>').join(''):'<p>Nenhum evento registrado.</p>')+'</section><section class="card"><h2>Próximas etapas</h2><p>Publicação controlada, planejador e biblioteca. Essas operações ainda não estão habilitadas.</p></section>';
   }
-  return Object.freeze({load,reset,add,access,entry,render,preview,commitPreview,discard,hasPreview});
+  return Object.freeze({load,reset,add,access,entry,render,preview,commitPreview,discard,hasPreview,stationList,stationOpen,stationAct,stationBack});
  }
  return Object.freeze({create});
 })();

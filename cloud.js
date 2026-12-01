@@ -161,6 +161,18 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]'
  else if(a==='refresh'||a==='home'){const e=epoch;if(a==='refresh'){await load();if(e!==epoch)return;await rewardUI?.load();if(e!==epoch)return;await edUI?.load()}if(e!==epoch)return;if(a==='refresh')await studioUI?.load();if(e!==epoch)return;if(tab==='coop'){await cpLoad();if(e===epoch)await sgLoad()}if(e===epoch)home()}
  else if(a==='start')await start(v);
  else if(a==='edOpen'||a==='edAccess'||a==='edRefresh'){const e=epoch;const ok=await edUI?.load();if(e!==epoch)return;if(edUI?.access())tab='editorial';else tab='settings';home();if(!ok)msg('Não foi possível confirmar a autorização editorial.');else if(!edUI?.access())msg('Sua conta não possui autorização editorial.');}
+ else if(a==='edStationBack'&&tab==='editorial'){edUI?.stationBack();home()}
+ else if(['edStation','edStationOpen','edAssign','edCancel','edDeclare','edResolve','edReview'].includes(a)&&tab==='editorial'){
+ const e=epoch;let result;
+ if(a==='edStation')result=await edUI?.stationList();
+ else if(a==='edStationOpen')result=await edUI?.stationOpen(v);
+ else if(a==='edAssign'){const reviewer=$('edCandidate-'+v)?.value;if(!reviewer){msg('Selecione um revisor.');return}if(!window.confirm('Atribuir esta questão ao revisor selecionado?'))return;result=await edUI?.stationAct('assign',{revision_id:v,reviewer_id:reviewer})}
+ else if(a==='edCancel'){if(!window.confirm('Cancelar esta atribuição ainda não resolvida?'))return;result=await edUI?.stationAct('cancel',{assignment_id:v})}
+ else if(a==='edDeclare'){if(!window.confirm('Registrar exposição prévia e cancelar esta atribuição?'))return;result=await edUI?.stationAct('exposed',{assignment_id:v})}
+ else if(a==='edResolve'){const val=document.querySelector('input[name="edAnswer"]:checked')?.value;if(!window.confirm('Registrar sua resolução definitiva? Depois não será possível alterá-la.'))return;result=await edUI?.stationAct('resolve',{assignment_id:v,answer:val===undefined?null:Number(val),reasoning:$('edReason')?.value,independent:$('edIndependent')?.checked===true})}
+ else {if(!window.confirm('Registrar parecer definitivo? Isso não publica a questão.'))return;const rubric=Object.fromEntries(['alignment','accuracy','cognitive_demand','distractors','feedback','traceability'].map(k=>{const x=$('edRubric-'+k)?.value;return [k,x===''||x===undefined?null:Number(x)]}));result=await edUI?.stationAct('review',{assignment_id:v,rubric,notes:$('edNotes')?.value,outcome:$('edOutcome')?.value,evidence_checked:Array.from(document.querySelectorAll('[data-ed-evidence]:checked')).map(x=>x.value),non_isomorphic:$('edDiverse')?.checked===true,normative_rechecked:$('edNorm')?.checked===true,human_confirmed:$('edHuman')?.checked===true})}
+ if(e!==epoch||result?.stale)return;if(result?.ok||result?.redraw)home();msg(result?.note||'Operação não confirmada.');
+ }
  else if(a==='edPreview'&&tab==='editorial'){const e=epoch,file=$('edFile')?.files?.[0],batch=$('edBatch')?.value;let raw=$('edJson')?.value||'';if(file){if(file.size>262144){msg('Arquivo excede 256 KiB.');return}raw=await file.text();if(e!==epoch)return}const result=await edUI?.preview(batch,raw);if(e!==epoch||result?.stale)return;home();msg(result?.note||'Prévia não confirmada.');}
  else if(a==='edCommit'&&tab==='editorial'){if(!window.confirm('Importar os itens desta prévia como rascunhos privados? Nenhum item será publicado.'))return;const e=epoch,result=await edUI?.commitPreview(true);if(e!==epoch||result?.stale)return;home();msg(result?.note||'Importação não confirmada.');}
  else if(a==='edDiscard'&&tab==='editorial'){edUI?.discard();home();msg('Prévia descartada. Nenhum rascunho importado.');}
