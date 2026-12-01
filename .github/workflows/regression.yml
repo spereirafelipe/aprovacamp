@@ -1,0 +1,30 @@
+name: Regression (free public runner)
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Node version
+        run: node --version
+      - name: Regression on release candidate
+        run: node tests/run-all.cjs
+      - name: Regression on historical 0.13.3
+        run: |
+          git worktree add --detach /tmp/ac-0133 f2196a143f03cf4bfd81bb7b6383fa73c75d9988
+          cd /tmp/ac-0133
+          node tests/run-all.cjs
+      - name: Regression on historical 0.13.4
+        run: |
+          git worktree add --detach /tmp/ac-0134 309c957c94cbcb22b027f3af8ed97a778f5f78a0
+          cd /tmp/ac-0134
+          node tests/run-all.cjs
