@@ -6,7 +6,7 @@ const ACGroups=(()=>{
   const active=groups.filter(g=>!g.closed&&(g.owner_id===owner||invites.some(i=>i.group_id===g.id&&i.user_id===owner&&i.status==='active')));
   return {active,pending:invites.filter(i=>i.user_id===owner&&i.status==='pending'&&groups.some(g=>g.id===i.group_id&&!g.closed)),selected:active.find(g=>g.id===selected)||active[0]||null};
  }
- function challenge(mission,questions){if(!mission||!Array.isArray(mission.items)||mission.items.length!==5||new Set(mission.items.map(i=>i.id)).size!==5)return null;const seq=mission.items.map(i=>questions.find(q=>q.id===i.id&&q.version===i.version&&q.track_id==='comum'&&q.published&&['vigente','nao_aplicavel'].includes(q.normative_status)));return seq.every(Boolean)?seq:null}
+ function challenge(mission,questions){if(!mission||!Array.isArray(mission.items)||mission.items.length!==5||new Set(mission.items.map(i=>i.id)).size!==5)return null;const seq=mission.items.map(i=>questions.find(q=>q.id===i.id&&q.version===i.version&&q.track_id==='comum'&&q.study_enabled!==false&&q.published&&['vigente','nao_aplicavel'].includes(q.normative_status)));return seq.every(Boolean)?seq:null}
  function panel(s,owner,questions){
   const btn=(a,v,t,c='secondary')=>'<button type="button" class="'+c+'" data-a="sg'+a+'" data-v="'+esc(v)+'">'+esc(t)+'</button>';
   const m=model(s.groups,s.invites,owner,s.selected),g=m.selected;

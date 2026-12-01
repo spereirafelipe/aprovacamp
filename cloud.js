@@ -10,7 +10,7 @@ const msg=s=>{status.textContent=s||''};
 const dayFormat=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'});
 const day=t=>{const p=Object.fromEntries(dayFormat.formatToParts(new Date(t)).map(x=>[x.type,x.value]));return p.year+'-'+p.month+'-'+p.day};
 const today=()=>day(Date.now());
-const eligibleQuestion=q=>q.published!==false&&['vigente','nao_aplicavel'].includes(q.normative_status||'nao_aplicavel');
+const eligibleQuestion=q=>q.study_enabled!==false&&q.published!==false&&['vigente','nao_aplicavel'].includes(q.normative_status||'nao_aplicavel');
 const qmap=()=>new Map([...allQuestions,...questions].map(q=>[q.id,q]));
 function derive(){
  const by=new Map(), all=[];const qm=qmap();

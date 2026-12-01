@@ -32,7 +32,7 @@ function cpPanel(){
  const pair=cpPair();html+='<section class="card"><h3>Parcerias ativas</h3>'+active.map(p=>cpBtn('cpSelect',p.id,(p.id===cpSelected?'Selecionada · ':'Parceiro · ')+(p.inviter===uid?p.invitee:p.inviter).slice(0,8),'secondary')).join('')+cpBtn('cpClose',pair.id,'Encerrar parceria selecionada','secondary')+'</section>';
  if(!cpMission)return html+'<section class="card"><div class="eyebrow">SEMANA DE '+esc(cpWeek())+'</div><h2>Missão compartilhada</h2><p>Prepare cinco questões da trilha comum, iguais para os dois perfis, sem afetar as especialidades.</p>'+cpBtn('cpCreate','','Criar missão da semana','primary')+'</section>';
  const own=Coop.own(attempts,cpMission,day),mine=cpOwnShare(),other=cpOtherShare();
- const valid=cpMission.items.every(i=>questions.some(q=>q.id===i.id&&q.version===i.version&&q.published&&q.track_id==='comum'&&['vigente','nao_aplicavel'].includes(q.normative_status)));
+ const valid=cpMission.items.every(i=>questions.some(q=>q.id===i.id&&q.version===i.version&&q.study_enabled!==false&&q.published&&q.track_id==='comum'&&['vigente','nao_aplicavel'].includes(q.normative_status)));
  const metrics=[['days','Dias de prática'],['practice','Questões distintas por dia (soma semanal)'],['challenge','Questões do desafio comum']];
  html+='<section class="card"><div class="eyebrow">SEMANA DE '+esc(cpMission.week_start)+'</div><h2>Missão da parceria</h2><p>Meta de cada pessoa: três dias de prática, dez questões-dia e cinco questões comuns. A meta é conjunta quando ambos atingem a sua parte.</p>'+metrics.map(([k,label])=>{
   const target=Coop.goals[k],peer=Coop.shared(other,k),both=Coop.both(mine,other,k);
@@ -71,7 +71,7 @@ async function cpHandle(a,v){
   }
  }else if(a==='cpChallenge'){
   await load();await cpLoad();if(!cpPair()||!cpMission)throw Error('Missão indisponível.');
-  const next=cpMission.items.map(i=>questions.find(q=>q.id===i.id&&q.version===i.version&&q.published&&q.track_id==='comum'&&['vigente','nao_aplicavel'].includes(q.normative_status)));
+  const next=cpMission.items.map(i=>questions.find(q=>q.id===i.id&&q.version===i.version&&q.study_enabled!==false&&q.published&&q.track_id==='comum'&&['vigente','nao_aplicavel'].includes(q.normative_status)));
   if(next.some(q=>!q))throw Error('Uma questão mudou ou ficou indisponível.');
   seq=next;mode='track';pos=0;selected=null;pending=null;confidence=null;earned=0;started=Date.now();missionReasons=new Map(seq.map(q=>[q.id,'Desafio comum da semana · prática individual.']));quiz();return;
  }

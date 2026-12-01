@@ -65,7 +65,7 @@ async function simSubmit(){
  simRender();msg('Registrando entrega na nuvem…');
  const payload={id:r.id,user_id:owner,preset:r.preset,target_track:r.target_track,started_at:new Date(r.start).toISOString(),duration_seconds:r.elapsed??0,items:r.items};
  const {data,error}=await sb.from('simulation_runs').insert(payload).select('*').single();let saved=data;
- if(error){if(error.code==='23505'){const old=await sb.from('simulation_runs').select('*').eq('id',r.id).eq('user_id',owner).maybeSingle();saved=old.data;if(!saved)throw error}else throw error}
+ if(error){if(error.code==='23505'||error.message?.includes('unavailable question')){const old=await sb.from('simulation_runs').select('*').eq('id',r.id).eq('user_id',owner).maybeSingle();if(epoch!==e||uid!==owner)return;saved=old.data;if(!saved){if(old.error)throw old.error;if(error.message?.includes('unavailable question')){await load();if(epoch!==e||uid!==owner)return;simStop();tab='simulations';home();msg('Uma questão deixou de estar elegível. A entrega não foi registrada. Seu rascunho permanece nesta aba; descarte-o para iniciar outro simulado.');return}throw error}}else throw error}
  if(epoch!==e||uid!==owner)return;
  if(!saved||saved.id!==r.id)throw Error('Entrega não confirmada');
  simClear();simHistory=[saved,...simHistory.filter(x=>x.id!==saved.id)].slice(0,30);simResult(saved);msg('Simulado entregue e salvo.');

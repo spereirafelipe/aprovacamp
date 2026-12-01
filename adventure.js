@@ -200,7 +200,7 @@ const ACAdventure=(()=>{
  ingles:{name:'Inglês específico',region:'Arquipélago das linguagens',tag:'Language in use & language teaching',color:'#a7baff',dark:'#30425d',land:'#526f90',peak:'#9caec8',icon:'globe'}};
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const key=q=>JSON.stringify([q.track_id,q.competency||q.topic]);
- const eligible=q=>q.published!==false&&['vigente','nao_aplicavel'].includes(q.normative_status||'nao_aplicavel');
+ const eligible=q=>q.study_enabled!==false&&q.published!==false&&['vigente','nao_aplicavel'].includes(q.normative_status||'nao_aplicavel');
  function selectQuestions(qs,tracks,id){const allowed=qs.filter(q=>tracks.includes(q.track_id)&&eligible(q)),anchor=allowed.find(q=>q.id===id);return anchor?allowed.filter(q=>key(q)===key(anchor)):[]}
  function model(qs,d,tracks,engine,now=Date.now()){
   const allowed=[...new Set(tracks)].filter(t=>Object.hasOwn(TRACKS,t));

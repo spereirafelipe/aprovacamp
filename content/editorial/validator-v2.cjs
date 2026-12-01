@@ -1,6 +1,6 @@
 'use strict';
 const REVISION='e04e0d55298a8ad498a6231ba2592641ad1fe0de';
-const FIELDS=['id','track_id','topic','competency','difficulty','prompt','options','correct_index','feedback','origin','target_board','source_ref','source_url','normative_status','version','reviewed_at','published','content_meta'];
+const FIELDS=['id','track_id','topic','competency','difficulty','prompt','options','correct_index','feedback','origin','target_board','source_ref','source_url','normative_status','version','reviewed_at','published','content_meta','study_enabled'];
 const CRITERIA=['alignment','accuracy','cognitive_demand','distractors','feedback','traceability'];
 const TAGS=['confusao_conceitual','leitura_parcial','inferencia_indevida','generalizacao','erro_procedimental','legislacao_desatualizada','confusao_metodologica','outro_justificado'];
 const norm=s=>String(s??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
@@ -24,7 +24,7 @@ function audit(items,matrix,catalog,existing=[]){
   if(!skills.has(q.track_id+'|'+q.competency)||!str(q.topic))err('Competência ou tema inválido');
   if(!list(q.options,5)||new Set((Array.isArray(q.options)?q.options:[]).map(norm)).size!==5||!list(q.feedback,5))err('Cinco alternativas distintas e cinco feedbacks obrigatórios');
   if(!Number.isInteger(q.correct_index)||q.correct_index<0||q.correct_index>4||!Number.isInteger(q.difficulty)||q.difficulty<1||q.difficulty>5)err('Gabarito ou dificuldade inválido');
-  if(q.origin!=='autoral'||q.target_board!=='FCC'||q.version!==1||q.published!==false||q.reviewed_at!==null)err('Somente rascunho autoral FCC versão 1, reviewed_at nulo');
+  if(q.origin!=='autoral'||q.target_board!=='FCC'||q.version!==1||q.published!==false||q.study_enabled!==true||q.reviewed_at!==null)err('Somente rascunho autoral FCC versão 1, reviewed_at nulo');
   if(!['vigente','nao_aplicavel','revisar'].includes(q.normative_status))err('Status normativo inválido');
   if(m.editorial_schema!==2||m.catalog_revision!==REVISION||!/^CF-[0-9]{3,6}$/.test(m.batch||'')||!/^([A-Z0-9][A-Z0-9_-]{3,59})$/.test(m.family_id||'')||!/^([a-z0-9][a-z0-9_-]{2,59})$/.test(m.author_id||''))err('Esquema, revisão do catálogo, lote, família ou autor inválido');
   if(!['recordar','compreender','aplicar','analisar','avaliar'].includes(m.cognitive)||!['reconhecimento','aplicacao','transferencia'].includes(m.variant)||!['direta','caso','proposicoes','dados','texto'].includes(m.format)||!['rascunho','revisao_ia'].includes(m.review_status)||!str(m.skill,5)||!str(m.context_signature,12)||!str(m.solution,10))err('Metadados pedagógicos incompletos');
@@ -41,7 +41,7 @@ function audit(items,matrix,catalog,existing=[]){
 }
 function reviewErrors(q,r,today){
  const errors=[];if(!isObj(q)||!isObj(r))return ['Rascunho/revisão inválidos'];
- if(q.published!==false||q.reviewed_at!==null||q.content_meta?.editorial_schema!==2||q.normative_status==='revisar')errors.push('Rascunho indisponível para publicação');
+ if(q.published!==false||q.study_enabled!==true||q.reviewed_at!==null||q.content_meta?.editorial_schema!==2||q.normative_status==='revisar')errors.push('Rascunho indisponível para publicação');
  if(r.human_confirmed!==true||r.sources_rechecked!==true||r.non_isomorphic_confirmed!==true||!/^([a-z0-9][a-z0-9_-]{2,59})$/.test(r.reviewer_id||'')||r.reviewer_id===q.content_meta?.author_id||r.independent_answer!==q.correct_index||!str(r.notes,20))errors.push('Revisão humana independente incompleta');
  if(!date(r.review_date)||!date(today)||r.review_date>today||Date.parse(today)-Date.parse(r.review_date)>30*864e5)errors.push('Data de revisão inválida, futura ou vencida');
  if(q.normative_status==='vigente'&&r.normative_check!==r.review_date)errors.push('Revalidar norma na data da revisão');
@@ -52,7 +52,7 @@ const literal=s=>"'"+String(s).replace(/'/g,"''")+"'";
 const json=x=>literal(JSON.stringify(x))+'::jsonb';
 function draftSQL(items,matrix,catalog,existing){
  const r=audit(items,matrix,catalog,existing);if(r.errors.length)throw Error(r.errors.join('\n'));
- const value=(q,k)=>k==='published'?'false':k==='reviewed_at'?'null':['difficulty','correct_index','version'].includes(k)?String(q[k]):['options','feedback','content_meta'].includes(k)?json(q[k]):literal(q[k]);
+ const value=(q,k)=>k==='published'?'false':k==='study_enabled'?'true':k==='reviewed_at'?'null':['difficulty','correct_index','version'].includes(k)?String(q[k]):['options','feedback','content_meta'].includes(k)?json(q[k]):literal(q[k]);
  return 'begin;\nset local standard_conforming_strings = on;\nlock table public.questions in share row exclusive mode;\ninsert into public.questions('+FIELDS.join(',')+') values\n'+items.map(q=>'('+FIELDS.map(k=>value(q,k)).join(',')+')').join(',\n')+';\ncommit;\n';
 }
 function publishSQL(envelopes,matrix,catalog,existing,today,confirmed){

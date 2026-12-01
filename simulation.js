@@ -8,7 +8,7 @@ const Sim=(()=>{
  vunesp2023:{name:'Vunesp Campinas · 2023',history:true,minutes:180,counts:{language:10,math:4,info:3,current:3,pedagogy:10,specific:20}}
  };
  const targets=p=>p.pathway==='ciencias'?['ciencias']:['portugues','ingles'];
- const eligible=(q,target)=>q.published&&['vigente','nao_aplicavel'].includes(q.normative_status)&&['comum',target].includes(q.track_id);
+ const eligible=(q,target)=>q.study_enabled!==false&&q.published&&['vigente','nao_aplicavel'].includes(q.normative_status)&&['comum',target].includes(q.track_id);
  function block(q,target,preset){
   if(q.track_id===target)return 'specific';
   if(preset==='quick')return 'common';

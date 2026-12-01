@@ -3,7 +3,9 @@ const Adaptive=(()=>{
  const DAY=86400000;
  const config=Object.freeze({version:'0.9.1',diagnosticLimit:40,stableMinItems:3,stableMinDays:3,stableMinDelayedItems:2,stableMinRecent:.8,stableMinRetention:.75});
  const key=q=>JSON.stringify([q.track_id,q.competency||q.topic]);
+ const eligible=q=>q.study_enabled!==false&&q.published!==false&&['vigente','nao_aplicavel'].includes(q.normative_status||'nao_aplicavel');
  function evidence(qs,d,now=Date.now()){
+  qs=qs.filter(eligible);
   const groups=new Map();
   for(const q of qs){const k=key(q);if(!groups.has(k))groups.set(k,{key:k,track:q.track_id,name:q.competency||q.topic,qs:[]});groups.get(k).qs.push(q)}
   const out=[];
@@ -36,6 +38,7 @@ const Adaptive=(()=>{
   return out.sort((a,b)=>a.track.localeCompare(b.track)||a.name.localeCompare(b.name));
  }
  function build(qs,d,{limit=10,today,now=Date.now(),diagnostic=false}={}){
+  qs=qs.filter(eligible);
   limit=Math.max(0,Math.floor(limit));if(!limit)return [];
   const e=new Map(evidence(qs,d,now).map(x=>[x.key,x]));
   const candidates=qs.filter(q=>{const l=d.by.get(q.id)?.last;return diagnostic?!l:!l||l.day!==today&&(l.due<=now||!l.ok)});
