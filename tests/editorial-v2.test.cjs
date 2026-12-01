@@ -1,0 +1,20 @@
+const V=require('../content/editorial/validator-v2.cjs'),cat=require('../content/editorial/source-register-v2.json'),matrix=require('../content/matrix-v1.json');
+
+const ok=(v,m)=>{if(!v)throw Error(m)},reject=(fn,m)=>{let failed=false;try{fn()}catch{failed=true}ok(failed,m)};
+const ev=V.evidence(cat);ok(ev.size===16&&!ev.has('FED-ECA:E2')&&!ev.has('POR-LETRAMENTO-VARIACAO:E1')&&!ev.has('PMC-CONTRATO-398:E1'),'only usable evidence');
+const e=ev.get('FED-LDB:E2');
+const q={id:'ac12-test-fixture',track_id:'comum',topic:'TESTE',competency:'LDB',difficulty:2,prompt:'FIXTURE TEMPORÁRIA — sem conteúdo pedagógico.',options:['fixture A','fixture B','fixture C','fixture D','fixture E'],correct_index:0,feedback:['a','b','c','d','e'],origin:'autoral',target_board:'FCC',source_ref:e.citation,source_url:e.url,normative_status:'vigente',version:1,reviewed_at:null,published:false,content_meta:{editorial_schema:2,catalog_revision:V.REVISION,batch:'CF-999',family_id:'TEST_FIXTURE',author_id:'fixture-author',cognitive:'aplicar',variant:'aplicacao',format:'direta',review_status:'revisao_ia',skill:'fixture de teste',context_signature:'fixture contexto único',solution:'fixture solução de teste',evidence_ids:['FED-LDB:E2'],distractor_tags:['correta','leitura_parcial','generalizacao','inferencia_indevida','confusao_conceitual']}};
+const mutate=(fields={},meta={})=>({...q,...fields,content_meta:{...q.content_meta,...meta}});
+const audit=items=>V.audit(items,matrix,cat,[]).errors;
+ok(!audit([q]).length,'valid fixture');
+for(const bad of [mutate({published:true}),mutate({normative_status:'nao_aplicavel'}),mutate({source_url:'https://example.invalid'}),mutate({competency:'Ecologia'}),mutate({options:['a','A','c','d','e']}),mutate({}, {evidence_ids:['FED-ECA:E2']}),mutate({}, {catalog_revision:'a'.repeat(40)}),mutate({}, {review_status:'revisao_humana'}),mutate({}, {distractor_tags:['correta','correta','generalizacao','inferencia_indevida','confusao_conceitual']})])ok(audit([bad]).length,'reject invalid fixture');
+ok(audit([q,mutate({id:'ac12-test-other',prompt:'Outro fixture, sem conteúdo pedagógico.'})]).length,'duplicate context');
+ok(V.audit([q],matrix,cat,[q]).errors.length,'existing collision');
+ok(V.draftSQL([q],matrix,cat,[]).includes(',null,false,'),'draft only');
+const today='2026-11-30',r={human_confirmed:true,sources_rechecked:true,non_isomorphic_confirmed:true,reviewer_id:'fixture-reviewer',independent_answer:0,review_date:today,normative_check:today,notes:'Registro fictício exclusivo de teste de validação.',rubric:{alignment:2,accuracy:2,cognitive_demand:1,distractors:1,feedback:2,traceability:2}};
+ok(!V.reviewErrors(q,r,today).length,'valid rubric');
+for(const bad of [{...r,human_confirmed:false},{...r,reviewer_id:'fixture-author'},{...r,independent_answer:1},{...r,normative_check:null},{...r,review_date:'2026-02-30'},{...r,review_date:'2026-10-01'},{...r,review_date:'2026-12-01'},{...r,rubric:{...r.rubric,accuracy:1}},{...r,rubric:{...r.rubric,feedback:0}}])ok(V.reviewErrors(q,bad,today).length,'reject review');
+reject(()=>V.publishSQL([{draft:q,review:r}],matrix,cat,[q],today,false),'explicit confirmation');
+reject(()=>V.publishSQL([{draft:q,review:r}],matrix,cat,[mutate({difficulty:3})],today,true),'changed snapshot');
+ok(V.publishSQL([{draft:q,review:r}],matrix,cat,[q],today,true).includes('editorial_private.publish_reviewed'),'separate publication');
+console.log('PASS: editorial v2 catalog, draft, family, normative, review, snapshot, explicit confirmation');
