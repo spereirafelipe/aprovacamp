@@ -1,4 +1,4 @@
 {
-  "version": "0.13.0",
-  "notes": "Fundação da Central Editorial: permissões privadas, planejamento de lotes vazios e auditoria. Sem questões novas."
+  "version": "0.13.1",
+  "notes": "Importador editorial privado: validação v2, prévia e importação transacional de rascunhos. Sem publicação."
 }

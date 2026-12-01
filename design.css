@@ -69,3 +69,5 @@ details>summary{min-height:44px;padding:10px 0}.sg-legacy>.card{box-shadow:none}
 
 /* Editorial foundation */
 .ed-hero{background:linear-gradient(135deg,#15283c,#203b45);border:1px solid #b7ef9040}.ed-hero h1{font-size:clamp(25px,5vw,36px);margin:8px 0}.ed-entry{border-color:#b7ef9050}.ed-metric{display:flex;align-items:center;gap:12px;padding:14px;border-radius:12px;background:#14283b;margin:12px 0}.ed-metric strong{font-size:30px;color:var(--lime);font-variant-numeric:tabular-nums}.ed-record{display:grid;gap:5px;padding:12px 0;border-bottom:1px solid #67839844;overflow-wrap:anywhere}.ed-record:last-child{border-bottom:0}.ed-record small{color:var(--muted)}.ed-hero button,.ed-entry button{min-height:44px}
+
+.ed-import label{display:block;margin-top:12px;font-weight:650}.ed-import textarea,.ed-import select,.ed-import input{width:100%;box-sizing:border-box;min-width:0}.ed-import textarea{font-family:ui-monospace,monospace;resize:vertical;min-height:110px}.ed-import button{min-height:44px}
