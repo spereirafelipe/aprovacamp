@@ -11,7 +11,7 @@ const ACDocResearch=(()=>{
   if(cov.size!==coverage.coverage.length||cov.size!==a.entries.length||records.size!==catalog.records.length)throw Error('Biblioteca divergente.');
   return a.entries.map(e=>{
    const c=cov.get(key(e.track,e.competency)),known=[...new Set(e.sources.map(s=>s.ref))].sort();
-   if(!c||c.axis!==e.axis||!Array.isArray(c.evidence)||JSON.stringify(known)!==JSON.stringify([...new Set(c.evidence)].sort())||c.stage!==(known.length?'trecho_mapeado':'lacuna'))throw Error('Recortes divergentes: '+e.competency);
+   if(!c||c.axis!==e.axis||!Array.isArray(c.evidence)||JSON.stringify(known.filter(ref=>!/^DOC-[a-f0-9]{32}:E1$/.test(ref)))!==JSON.stringify([...new Set(c.evidence)].sort())||c.stage!==(c.evidence.length?'trecho_mapeado':'lacuna'))throw Error('Recortes divergentes: '+e.competency);
    const deficit=Math.max(0,e.target-e.active-e.draft),legal=e.axis==='Legislação e inclusão'||e.competency==='Bases legais da SME';
    const score=100*Number(!known.length)+25*Number(e.active+e.draft===0)+10*e.priority+Math.round(20*deficit/e.target)+5*Number(legal);
    const leads=[...new Set([...(hints[e.competency]||[]),...(e.track==='comum'?[]:['VUNESP-PCAM2203'])])].map(id=>records.get(id)).filter(Boolean).map(r=>({id:r.id,title:r.title,url:r.url,status:r.status,gap:r.gap||''}));
@@ -23,17 +23,19 @@ const ACDocResearch=(()=>{
   if(!['all',...tracks].includes(track)||!['lacuna','expansao','all'].includes(stage)||!Number.isInteger(limit)||limit<1||limit>12)throw Error('Selecione trilha, escopo e 1–12 competências.');
   return rows.filter(r=>(track==='all'||r.track===track)&&(stage==='all'||r.stage===stage)).slice(0,limit);
  }
- function order(tasks){
+ function order(tasks,currentRevision=revision){
+  if(!/^[a-f0-9]{40}$/.test(currentRevision))throw Error('Revisão inválida.');
   if(!tasks.length)return '';
   const jobs=tasks.map(t=>({task_id:t.id,track:t.track,axis:t.axis,competency:t.competency,deficit:t.deficit,existing_evidence:t.known,leads:t.leads,historical_authors_unconfirmed:t.authors,search_policy:policy[t.track],normative_check_required:t.legal}));
-  return 'ENCOMENDA DE PESQUISA DOCUMENTAL — AprovaCamp\nNão produza questões, gabaritos, aprovações ou SQL. Localize 1–3 recortes distintos por tarefa; abra cada fonte e leia o trecho, não use apenas índice ou resumo de busca. Priorize acesso gratuito e lícito; não contrate serviços. Confirme título, autoria, edição, URL HTTPS direta, página impressa/PDF ou artigo/seção e data de acesso. Para normas, consulte texto consolidado, alterações e vigência. Diferencie bibliografia histórica do edital atual. Parafraseie a afirmação específica e delimite limites; não copie longos trechos. Não repita os recortes conhecidos. Se não puder abrir, marque acesso pendente; não invente localizador, data ou afirmação. Entregue JSON puro no esquema {"schema":"ac-document-candidates-v1","catalog_revision":"'+revision+'","candidates":[{"task_id":"igual ao da tarefa","title":"título","issuer":"autor/instituição","edition":"edição/ano ou não identificado","url":"https://...","access":"lido|pendente","checked_at":"AAAA-MM-DD ou null","locator":"página/seção/artigo ou null","claim":"paráfrase específica ou null","limitations":"limites e pendências","normative":"nao_aplicavel|pendente|conferencia_reportada","status":"candidato"}]}. Se acesso pendente, checked_at, locator e claim devem ser null e normative não pode ser conferencia_reportada. Leitura reportada não equivale a aprovação humana ou evidência aceita. Sem campos extras. Tarefas:\n'+JSON.stringify(jobs,null,2);
+  return 'ENCOMENDA DE PESQUISA DOCUMENTAL — AprovaCamp\nNão produza questões, gabaritos, aprovações ou SQL. Localize 1–3 recortes distintos por tarefa; abra cada fonte e leia o trecho, não use apenas índice ou resumo de busca. Priorize acesso gratuito e lícito; não contrate serviços. Confirme título, autoria, edição, URL HTTPS direta, página impressa/PDF ou artigo/seção e data de acesso. Para normas, consulte texto consolidado, alterações e vigência. Diferencie bibliografia histórica do edital atual. Parafraseie a afirmação específica e delimite limites; não copie longos trechos. Não repita os recortes conhecidos. Se não puder abrir, marque acesso pendente; não invente localizador, data ou afirmação. Entregue JSON puro no esquema {"schema":"ac-document-candidates-v1","catalog_revision":"'+currentRevision+'","candidates":[{"task_id":"igual ao da tarefa","title":"título","issuer":"autor/instituição","edition":"edição/ano ou não identificado","url":"https://...","access":"lido|pendente","checked_at":"AAAA-MM-DD ou null","locator":"página/seção/artigo ou null","claim":"paráfrase específica ou null","limitations":"limites e pendências","normative":"nao_aplicavel|pendente|conferencia_reportada","status":"candidato"}]}. Se acesso pendente, checked_at, locator e claim devem ser null e normative não pode ser conferencia_reportada. Leitura reportada não equivale a aprovação humana ou evidência aceita. Sem campos extras. Tarefas:\n'+JSON.stringify(jobs,null,2);
  }
  const safeUrl=s=>typeof s==='string'&&s.length<=2048&&/^https:\/\/(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?::[0-9]{1,5})?(?:[/?#][^\s\\<>"]*)?$/i.test(s);
  const validDate=s=>typeof s==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(Date.parse(s+'T00:00:00Z'))&&new Date(s+'T00:00:00Z').toISOString().slice(0,10)===s&&s<=new Date().toISOString().slice(0,10);
- function intake(raw,tasks){
+ function intake(raw,tasks,currentRevision=revision){
+  if(!/^[a-f0-9]{40}$/.test(currentRevision))throw Error('Revisão inválida.');
   if(typeof raw!=='string'||raw.length>262144)throw Error('Limite de 256 KiB.');
   let d;try{d=JSON.parse(raw)}catch{throw Error('JSON inválido.')}
-  if(!obj(d)||Object.keys(d).length!==3||d.schema!=='ac-document-candidates-v1'||d.catalog_revision!==revision||!Array.isArray(d.candidates)||d.candidates.length>36)throw Error('Esquema ou revisão incompatível.');
+  if(!obj(d)||Object.keys(d).length!==3||d.schema!=='ac-document-candidates-v1'||d.catalog_revision!==currentRevision||!Array.isArray(d.candidates)||d.candidates.length>36)throw Error('Esquema ou revisão incompatível.');
   const allowed=new Map(tasks.map(t=>[t.id,t])),seen=new Set(),per=new Map(),keys=['task_id','title','issuer','edition','url','access','checked_at','locator','claim','limitations','normative','status'];
   for(const c of d.candidates){
    if(!obj(c)||Object.keys(c).length!==keys.length||keys.some(k=>!Object.hasOwn(c,k))||!allowed.has(c.task_id)||c.status!=='candidato'||!str(c.title,3,300)||!str(c.issuer,2,300)||!str(c.edition,2,100)||!safeUrl(c.url)||!str(c.limitations,5,1500)||!['lido','pendente'].includes(c.access)||!['nao_aplicavel','pendente','conferencia_reportada'].includes(c.normative))throw Error('Candidato inválido ou fora da encomenda.');
@@ -42,7 +44,7 @@ const ACDocResearch=(()=>{
    if(allowed.get(c.task_id).legal&&c.normative==='nao_aplicavel')throw Error('Tarefa normativa exige pendência ou conferência reportada.');
    const k=JSON.stringify([c.task_id,c.url.replace(/#.*$/,'').replace(/\/$/,''),c.locator?.normalize('NFKC').trim().toLowerCase()??null]);if(seen.has(k))throw Error('Recorte duplicado.');seen.add(k);per.set(c.task_id,(per.get(c.task_id)||0)+1);if(per.get(c.task_id)>3)throw Error('Até três candidatos por tarefa.');
   }
-  return {schema:d.schema,catalog_revision:revision,status:'triagem_estrutural_apenas',candidates:d.candidates,unanswered:tasks.filter(t=>!per.has(t.id)).map(t=>t.id)};
+  return {schema:d.schema,catalog_revision:currentRevision,status:'triagem_estrutural_apenas',candidates:d.candidates,unanswered:tasks.filter(t=>!per.has(t.id)).map(t=>t.id)};
  }
  return Object.freeze({revision,queue,select,order,intake});
 })();

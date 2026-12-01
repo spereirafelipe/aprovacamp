@@ -161,6 +161,8 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]'
  else if(a==='refresh'||a==='home'){const e=epoch;if(a==='refresh'){await load();if(e!==epoch)return;await rewardUI?.load();if(e!==epoch)return;await edUI?.load()}if(e!==epoch)return;if(a==='refresh')await studioUI?.load();if(e!==epoch)return;if(tab==='coop'){await cpLoad();if(e===epoch)await sgLoad()}if(e===epoch)home()}
  else if(a==='start')await start(v);
  else if(a==='edOpen'||a==='edAccess'||a==='edRefresh'){const e=epoch;const ok=await edUI?.load();if(e!==epoch)return;if(edUI?.access())tab='editorial';else tab='settings';home();if(!ok)msg('Não foi possível confirmar a autorização editorial.');else if(!edUI?.access())msg('Sua conta não possui autorização editorial.');}
+ else if(a==='edReleaseBack'&&tab==='editorial'){edUI?.releaseBack();home()}
+ else if(['edRelease','edReleasePreview','edReleaseActivate'].includes(a)&&tab==='editorial'){const e=epoch;let result;if(a==='edRelease')result=await edUI?.releaseLoad();else if(a==='edReleasePreview')result=await edUI?.releasePreview(v);else{if(!$('edReleaseConfirm')?.checked){msg('Confirme sua decisão humana.');return}if(!window.confirm('Ativar esta revisão documental? Nenhuma questão será publicada.'))return;result=await edUI?.releaseActivate(true)}if(e!==epoch||result?.stale)return;home();msg(result?.note||'Operação não confirmada.')}
  else if(a==='edLibraryBack'&&tab==='editorial'){edUI?.libraryBack();home()}
  else if(a==='edLibraryOpen'&&tab==='editorial'){edUI?.librarySelect(v);home()}
  else if(['edLibrary','edLibrarySave','edLibraryReview','edLibraryStage','edLibraryManifest'].includes(a)&&tab==='editorial'){const e=epoch;let result;
