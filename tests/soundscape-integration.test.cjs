@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),cloud=read('cloud.js'),html=read('index.html'),worker=read('sw.js');
+for(const p of ['cloud.js','soundscape.js','rewards.js','sw.js'])new vm.Script(read(p),{filename:p});
+assert(html.indexOf('soundscape.js?v=0140')<html.indexOf('cloud.js?v=0140'));
+assert(cloud.includes("id:'attempt:'+saved.id")&&cloud.includes('const fresh=!attempts.some')&&cloud.includes('if(fresh&&typeof ACSoundscape'));
+assert(cloud.indexOf("if(!saved)throw Error('Resposta não confirmada')")<cloud.indexOf('void sound?.play(events'));
+assert(cloud.includes("rewardUI.settings({soundscape:true})")&&!cloud.includes('rewardUI?.load({play:true})')&&!cloud.includes('rewardUI?.chime()'));
+assert(cloud.includes('sound?.stop();soundCelebration=null')&&cloud.includes('soundSettings()')&&cloud.includes("['answer','retryAnswer','soundPreview'].includes(a)"));
+assert(worker.includes('AUDIO.includes(r.url)')&&worker.includes("!r.headers.has('range')")&&worker.includes("r.mode!=='navigate'"));
+assert(read('soundscape.css').includes('prefers-reduced-motion:reduce'));
+console.log('PASS: sound wiring, confirmation gating, legacy audio isolation, public asset cache, version and reduced motion');
