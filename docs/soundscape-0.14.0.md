@@ -1,0 +1,4 @@
+# Soundscape 0.14.0
+Organic: correct, incorrect, XP. Magic: mission and level. Five exact original MP3s.
+Audio is opt-in on the current browser, default 55%. AudioContext is unlocked on user gestures; preloading/decoding is asynchronous and never blocks learning. Priorities: level > daily mission > error > correct > XP. Preview available for each effect; no separate XP jingle when a correct answer earns XP. Daily mission means reaching the daily unique-question goal; session completion alone is not a mission. No historical sync triggers sound. Logout interrupts playback. The old medal sound is not triggered from the new cloud interface.
+Only five public audio assets are cached; authenticated content and responses are not cached. MP3 selected for broad compatibility. No background music in this version. Device hearing/real browser activation still requires manual testing. No database migration.
