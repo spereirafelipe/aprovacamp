@@ -74,3 +74,5 @@ details>summary{min-height:44px;padding:10px 0}.sg-legacy>.card{box-shadow:none}
 
 /* Estação editorial */
 .ed-review fieldset{margin:14px 0;padding:12px;border:1px solid #67839860;border-radius:12px;min-width:0}.ed-review legend{padding:0 5px;font-weight:650}.ed-review label,.ed-record label{display:block;margin:8px 0}.ed-review select,.ed-review textarea,.ed-record select{width:100%;box-sizing:border-box;min-width:0}.ed-option{display:flex!important;align-items:flex-start;gap:10px;padding:12px 8px;min-height:44px;border-radius:9px;border:1px solid #67839844}.ed-option input{width:20px!important;min-width:20px;margin:3px 0 0}.ed-review-record{padding:10px;border-radius:9px;border:1px solid #67839844;margin:7px 0;overflow-wrap:anywhere}.ed-pre{white-space:pre-wrap;overflow-wrap:anywhere}.ed-review textarea{resize:vertical;min-height:100px}.ed-review button,.ed-record button{min-height:44px}
+
+#edDeskDraft{font-family:ui-monospace,monospace;min-height:240px} .ed-review details{padding:10px 0}

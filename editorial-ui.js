@@ -5,11 +5,11 @@ const ACEditorial=(()=>{
  const events={role_granted:'Autorização concedida',role_changed:'Autorização modificada',role_removed:'Autorização removida',batch_created:'Lote de planejamento criado',batch_imported:'Lote importado como rascunho'};
  const states={planning:'Planejamento',imported:'Importado',reviewing:'Em revisão',closed:'Encerrado'};
  function create({client,identity}){
-  let seq=0,state={role:'none'},ready=false,error=false,prepared=null,station=null,detail=null;
-  function reset(){prepared=null;station=null;detail=null;seq++;state={role:'none'};ready=false;error=false}
+  let seq=0,state={role:'none'},ready=false,error=false,prepared=null,station=null,detail=null,desk=null,deskDetail=null;
+  function reset(){prepared=null;station=null;detail=null;desk=null;deskDetail=null;seq++;state={role:'none'};ready=false;error=false}
   function same(t,id){const now=identity();return t===seq&&!!id.uid&&now.uid===id.uid&&now.epoch===id.epoch}
   async function load(){
-   const id=identity(),t=++seq;prepared=null;station=null;detail=null;state={role:'none'};ready=false;error=false;
+   const id=identity(),t=++seq;prepared=null;station=null;detail=null;desk=null;deskDetail=null;state={role:'none'};ready=false;error=false;
    if(!id.uid)return false;
    try{const r=await client.rpc('ac_editorial_overview_v130');if(!same(t,id))return false;
     if(r.error||!r.data||!['admin','reviewer','none'].includes(r.data.role))throw Error('overview');
@@ -29,7 +29,7 @@ const ACEditorial=(()=>{
    }catch{if(!same(t,who))return {ok:false,stale:true};await load();return {ok:false,note:'Criação não confirmada. Atualize a lista antes de tentar novamente.'}}
   }
 
-  function discard(){prepared=null;station=null;detail=null;seq++;}
+  function discard(){prepared=null;station=null;detail=null;desk=null;deskDetail=null;seq++;}
   function hasPreview(){return !!prepared}
   async function preview(batch,raw){
    prepared=null;
@@ -74,7 +74,7 @@ const ACEditorial=(()=>{
   const phases={assigned:'Aguardando resolução',resolved:'Aguardando parecer',reviewed:'Parecer registrado',cancelled:'Cancelada'};
   const outcomes={recommend:'Recomendação editorial',corrections:'Correções solicitadas'};
   const keyLetter=n=>Number.isInteger(n)&&n>=0&&n<5?'ABCDE'[n]:'—';
-  function stationBack(){station=null;detail=null;seq++}
+  function stationBack(){station=null;detail=null;desk=null;deskDetail=null;seq++}
   async function stationRPC(op,payload={}){
    if(!access())return {ok:false,note:'Acesso editorial não confirmado.'};
    const who=identity(),t=++seq;
@@ -128,18 +128,64 @@ const ACEditorial=(()=>{
    return top+answerPanel+'<section class="card ed-review"><h2>Parecer editorial</h2>'+(d.correct_index!==d.independent_answer?'<p class="note">Divergência registrada. Solicite correções ou nova revisão; recomendação bloqueada.</p>':'')+'<fieldset><legend>Reconferência documental</legend>'+evidence.map((e,i)=>'<div class="ed-review-record"><strong>'+esc(e.citation)+'</strong>'+(typeof e.url==='string'&&/^https?:\/\/[^\s]+$/i.test(e.url)?'<a href="'+esc(e.url)+'" target="_blank" rel="noopener noreferrer">Abrir fonte</a>':'')+'<label class="ed-option"><input type="checkbox" data-ed-evidence value="'+esc(e.id)+'"><span>Conferi este recorte e sua pertinência ao item.</span></label></div>').join('')+'</fieldset>'+ (d.normative_status==='vigente'?'<label class="ed-option"><input type="checkbox" id="edNorm"><span>Reconferi a vigência normativa hoje.</span></label>':'')+'<label class="ed-option"><input type="checkbox" id="edDiverse"><span>Confirmei a diversidade cognitiva e ausência de isomorfismo.</span></label><fieldset><legend>Rubrica (0 = insuficiente, 1 = parcial, 2 = adequado)</legend>'+Object.entries(criteria).map(([k,t])=>'<label for="edRubric-'+k+'">'+esc(t)+'</label><select id="edRubric-'+k+'"><option value="">Selecione</option><option value="0">0</option><option value="1">1</option><option value="2">2</option></select>').join('')+'</fieldset><label for="edNotes">Parecer e correções necessárias (20–4000 caracteres)</label><textarea id="edNotes" rows="6" maxlength="4000"></textarea><label for="edOutcome">Encaminhamento</label><select id="edOutcome"><option value="">Selecione</option><option value="corrections">Solicitar correções</option>'+(d.correct_index===d.independent_answer&&d.normative_status!=='revisar'?'<option value="recommend">Recomendar para futura publicação</option>':'')+'</select><label class="ed-option"><input type="checkbox" id="edHuman"><span>Realizei pessoalmente a avaliação e confirmo o parecer.</span></label><button class="primary" data-a="edReview" data-v="'+esc(d.assignment_id)+'">Registrar parecer definitivo</button><p class="note">Recomendação exige mínimo 10/12, correção e rastreabilidade 2, nenhum zero, fontes completas, independência e vigência. Não publica questões.</p></section>';
   }
 
+
+  const deskStates={awaiting:'Aguardando parecer',pending:'Revisão em andamento',corrections:'Correções necessárias',hold:'Retida para conferência',ready:'Apta à autorização',not_current:'Snapshot não vigente'};
+  function deskBack(){desk=null;deskDetail=null;seq++}
+  async function deskRPC(op,payload={}){
+   if(!access()||state.role!=='admin')return {ok:false,note:'Acesso administrativo não confirmado.'};
+   const who=identity(),t=++seq;
+   try{
+    const r=await client.rpc('ac_editorial_desk_v133',{op,payload});
+    if(!same(t,who))return {ok:false,stale:true};
+    if(r.error){deskBack();if(r.error.code==='42501')await load();return {ok:false,redraw:true,note:'Operação rejeitada. Reabra a mesa e confira o estado: '+String(r.error.message||'').slice(0,180)}}
+    if(!r.data||typeof r.data!=='object')throw Error('invalid response');
+    return {ok:true,data:r.data};
+   }catch{if(!same(t,who))return {ok:false,stale:true};deskBack();return {ok:false,redraw:true,note:'Resultado não confirmado. Confira o estado antes de repetir.'}}
+  }
+  async function deskList(){
+   station=null;detail=null;deskDetail=null;const r=await deskRPC('list');
+   if(!r.ok)return r;
+   if(!Array.isArray(r.data.items)){deskBack();return {ok:false,redraw:true,note:'Lista inválida.'}}
+   desk={items:r.data.items};return {ok:true};
+  }
+  async function deskOpen(id){
+   if(!desk?.items.some(x=>x.revision_id===id&&x.status!=='not_current'))return {ok:false,note:'Revisão indisponível.'};
+   const r=await deskRPC('open',{revision_id:id});if(!r.ok)return r;
+   if(r.data.revision_id!==id||!r.data.snapshot||!/^[a-f0-9]{64}$/.test(r.data.token||'')){deskBack();return {ok:false,redraw:true,note:'Snapshot inválido.'}}
+   deskDetail=r.data;return {ok:true};
+  }
+  async function deskAct(op,{reason,confirmed,raw}={}){
+   const d=deskDetail;
+   if(!d||!['correct','publish'].includes(op)||d.status!==(op==='correct'?'corrections':'ready')||confirmed!==true||String(reason||'').trim().length<20)return {ok:false,note:'Estado, justificativa e confirmação obrigatórios.'};
+   const payload={revision_id:d.revision_id,token:d.token,confirmed:true,reason:String(reason).trim()};
+   if(op==='correct'){try{if(typeof raw!=='string'||raw.length>65536)throw Error();const draft=JSON.parse(raw);if(!draft||Array.isArray(draft)||draft.id!==d.snapshot.id||draft.published!==false||draft.reviewed_at!==null)throw Error();payload.draft=draft}catch{return {ok:false,note:'JSON de rascunho inválido; mantenha ID e estado privado.'}}}
+   const r=await deskRPC(op,payload);if(!r.ok)return r;
+   if(r.data.ok!==true){deskBack();return {ok:false,redraw:true,note:'Resultado não confirmado. Confira a mesa.'}}
+   const refreshed=await deskList();if(refreshed.stale)return refreshed;
+   return {ok:true,note:op==='correct'?'Nova revisão privada criada. Pareceres anteriores preservados, sem validade para a nova revisão.':'Publicação autorizada e registrada pelo servidor.'};
+  }
+  function deskPanel(){
+   const top='<section class="card"><div class="eyebrow">MESA DE PUBLICAÇÃO</div><h2>Controle editorial</h2><button class="secondary" data-a="edDeskBack">Voltar à Central</button><button class="secondary" data-a="edDesk">Atualizar mesa</button><p>Recomendação não é publicação. A versão atual e todos os pareceres são conferidos pelo servidor.</p></section>';
+   if(!deskDetail)return top+'<section class="card"><h2>Revisões atuais</h2>'+ (desk?.items.length?desk.items.map(x=>'<article class="ed-record"><strong>'+esc(x.batch)+' · '+esc(x.question_id)+'</strong><small>'+esc(labels[x.track]||x.track)+' · '+esc(x.competency)+' · revisão '+esc(x.revision)+'</small><p>'+esc(deskStates[x.status]||x.status)+' · '+esc(x.recommendations)+' recomendações · '+esc(x.corrections)+' correções · '+esc(x.pending)+' pendentes</p>'+(x.status!=='not_current'?'<button class="secondary" data-a="edDeskOpen" data-v="'+esc(x.revision_id)+'">Conferir revisão</button>':'')+'</article>').join(''):'<p>Nenhuma revisão disponível.</p>')+'</section>';
+   const d=deskDetail;
+   const reviews=xs=>Array.isArray(xs)&&xs.length?xs.map(x=>'<article class="ed-review-record"><strong>'+esc(phases[x.status]||x.status)+' · '+esc(outcomes[x.outcome]||'')+'</strong><p>'+esc(x.reviewed_at||'')+'</p><p class="ed-pre">'+esc(x.notes||'')+'</p>'+(x.rubric?Object.entries(criteria).map(([k,t])=>'<small>'+esc(t)+': '+esc(x.rubric[k])+'/2 · </small>').join(''):'')+'</article>').join(''):'<p>Nenhum parecer.</p>';
+   return top+'<section class="card ed-review"><h2>'+esc(d.question_id)+' · revisão '+esc(d.revision)+'</h2><p>'+esc(deskStates[d.status]||d.status)+'</p><p class="ed-pre">'+esc(d.snapshot.prompt)+'</p>'+d.snapshot.options.map((x,i)=>'<p>'+keyLetter(i)+'. '+esc(x)+(i===d.snapshot.correct_index?' · Gabarito':'')+'</p>').join('')+'<h3>Pareceres desta revisão</h3>'+reviews(d.reviews)+'<h3>Histórico de revisões</h3>'+((d.history||[]).map(x=>'<details><summary>Revisão '+esc(x.revision)+' — histórica</summary>'+reviews(x.summary?.reviews)+'</details>').join('')||'<p>Nenhuma revisão anterior.</p>')+'</section>'+
+   (['corrections','ready'].includes(d.status)?'<section class="card ed-review"><h2>'+(d.status==='corrections'?'Criar correção versionada':'Autorizar publicação')+'</h2>'+(d.status==='corrections'?'<label for="edDeskDraft">JSON integral do rascunho corrigido</label><textarea id="edDeskDraft" rows="16" maxlength="65536">'+esc(JSON.stringify(d.snapshot,null,2))+'</textarea><p>Preserve campos imutáveis. A nova revisão exigirá nova resolução independente.</p>':'<p>A autorização disponibiliza esta questão aos estudos. Não é uma operação de teste.</p>')+'<label for="edDeskReason">Justificativa administrativa (20–4000 caracteres)</label><textarea id="edDeskReason" rows="4" maxlength="4000"></textarea><label class="ed-option"><input type="checkbox" id="edDeskConfirm"><span>Conferi a revisão atual e assumo a decisão administrativa.</span></label><button class="primary" data-a="'+(d.status==='corrections'?'edDeskCorrect':'edDeskPublish')+'">'+(d.status==='corrections'?'Salvar nova revisão privada':'Autorizar publicação desta questão')+'</button></section>':'<section class="card"><p>Nenhuma operação de publicação ou correção disponível neste estado.</p></section>');
+  }
+
   const access=()=>ready&&state.role!=='none';
   function entry(){return access()?'<section class="card ed-entry"><div class="eyebrow">CONTENT FACTORY</div><h2>Central Editorial</h2><p>Ambiente privado · '+(state.role==='admin'?'Administração':'Revisão')+'</p><button class="primary" data-a="edOpen">Abrir Central Editorial</button></section>':error?'<section class="card"><p>Não foi possível consultar a autorização editorial.</p><button class="secondary" data-a="edAccess">Verificar acesso editorial</button></section>':''}
   function render(){
-   const head='<section class="card ed-hero"><div class="eyebrow">CONTENT FACTORY · 0.13.2</div><h1>Central Editorial</h1><p>Ambiente de produção separado da jornada de estudos.</p><button class="secondary" data-a="edRefresh">Atualizar autorização e dados</button><button class="secondary" data-a="tab" data-v="journey">Voltar à jornada</button></section>';
+   const head='<section class="card ed-hero"><div class="eyebrow">CONTENT FACTORY · 0.13.3</div><h1>Central Editorial</h1><p>Ambiente de produção separado da jornada de estudos.</p><button class="secondary" data-a="edRefresh">Atualizar autorização e dados</button><button class="secondary" data-a="tab" data-v="journey">Voltar à jornada</button></section>';
    if(!access())return head+'<section class="card"><h2>Acesso não confirmado</h2><p>Atualize ou retorne à jornada. Nenhum dado editorial é exibido.</p></section>';
+   if(desk&&state.role==='admin')return head+deskPanel();
    if(station)return head+stationPanel();
    if(state.role==='reviewer')return head+'<section class="card"><div class="eyebrow">REVISÃO</div><h2>Meu escopo autorizado</h2><p>'+state.tracks.map(t=>esc(labels[t])).join(' · ')+'</p><p class="note">Abra sua fila para resolver as questões atribuídas.</p><button class="primary" data-a="edStation">Abrir estação de revisão</button></section>';
-   return head+'<section class="card"><div class="eyebrow">ADMINISTRAÇÃO</div><h2>Planejamento de lotes</h2><button class="primary" data-a="edStation">Abrir estação de revisão</button><div class="ed-metric"><strong>'+state.batch_count+'</strong><span>lotes registrados</span></div><label for="edCode">Código do lote</label><input id="edCode" maxlength="9" placeholder="CF-001" autocomplete="off"><label for="edTitle">Título</label><input id="edTitle" maxlength="100" placeholder="Lote experimental" autocomplete="off"><button class="primary" data-a="edCreate">Criar lote vazio</button><p class="note">Crie um lote vazio para começar. A publicação continua desativada.</p></section>'+importPanel()+'<section class="card"><h2>Lotes recentes</h2>'+
+   return head+'<section class="card"><div class="eyebrow">ADMINISTRAÇÃO</div><h2>Planejamento de lotes</h2><button class="secondary" data-a="edDesk">Abrir mesa de publicação</button><button class="primary" data-a="edStation">Abrir estação de revisão</button><div class="ed-metric"><strong>'+state.batch_count+'</strong><span>lotes registrados</span></div><label for="edCode">Código do lote</label><input id="edCode" maxlength="9" placeholder="CF-001" autocomplete="off"><label for="edTitle">Título</label><input id="edTitle" maxlength="100" placeholder="Lote experimental" autocomplete="off"><button class="primary" data-a="edCreate">Criar lote vazio</button><p class="note">Crie um lote vazio para começar. A publicação exige pareceres válidos e autorização na mesa.</p></section>'+importPanel()+'<section class="card"><h2>Lotes recentes</h2>'+
    (state.batches.length?state.batches.map(b=>'<article class="ed-record"><strong>'+esc(b.id)+' · '+esc(b.title)+'</strong><small>'+esc(states[b.status]||b.status)+'</small></article>').join(''):'<p>Nenhum lote registrado.</p>')+
-   '</section><section class="card"><h2>Auditoria recente</h2>'+(state.events.length?state.events.map(e=>'<article class="ed-record"><strong>'+esc(events[e.event_type]||e.event_type)+(e.batch_id?' · '+esc(e.batch_id):'')+(Number.isInteger(e.item_count)?' · '+e.item_count+' itens':'')+'</strong><small>'+esc(e.created_at)+'</small></article>').join(''):'<p>Nenhum evento registrado.</p>')+'</section><section class="card"><h2>Próximas etapas</h2><p>Publicação controlada, planejador e biblioteca. Essas operações ainda não estão habilitadas.</p></section>';
+   '</section><section class="card"><h2>Auditoria recente</h2>'+(state.events.length?state.events.map(e=>'<article class="ed-record"><strong>'+esc(events[e.event_type]||e.event_type)+(e.batch_id?' · '+esc(e.batch_id):'')+(Number.isInteger(e.item_count)?' · '+e.item_count+' itens':'')+'</strong><small>'+esc(e.created_at)+'</small></article>').join(''):'<p>Nenhum evento registrado.</p>')+'</section><section class="card"><h2>Próximas etapas</h2><p>Planejador e biblioteca serão integrados nas próximas etapas.</p></section>';
   }
-  return Object.freeze({load,reset,add,access,entry,render,preview,commitPreview,discard,hasPreview,stationList,stationOpen,stationAct,stationBack});
+  return Object.freeze({load,reset,add,access,entry,render,preview,commitPreview,discard,hasPreview,stationList,stationOpen,stationAct,stationBack,deskList,deskOpen,deskAct,deskBack});
  }
  return Object.freeze({create});
 })();

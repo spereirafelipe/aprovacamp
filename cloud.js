@@ -161,6 +161,14 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]'
  else if(a==='refresh'||a==='home'){const e=epoch;if(a==='refresh'){await load();if(e!==epoch)return;await rewardUI?.load();if(e!==epoch)return;await edUI?.load()}if(e!==epoch)return;if(a==='refresh')await studioUI?.load();if(e!==epoch)return;if(tab==='coop'){await cpLoad();if(e===epoch)await sgLoad()}if(e===epoch)home()}
  else if(a==='start')await start(v);
  else if(a==='edOpen'||a==='edAccess'||a==='edRefresh'){const e=epoch;const ok=await edUI?.load();if(e!==epoch)return;if(edUI?.access())tab='editorial';else tab='settings';home();if(!ok)msg('Não foi possível confirmar a autorização editorial.');else if(!edUI?.access())msg('Sua conta não possui autorização editorial.');}
+ else if(a==='edDeskBack'&&tab==='editorial'){edUI?.deskBack();home()}
+ else if(['edDesk','edDeskOpen','edDeskCorrect','edDeskPublish'].includes(a)&&tab==='editorial'){
+ const e=epoch;let result;
+ if(a==='edDesk')result=await edUI?.deskList();
+ else if(a==='edDeskOpen')result=await edUI?.deskOpen(v);
+ else{const confirmed=$('edDeskConfirm')?.checked===true;if(!confirmed){msg('Confirme a decisão administrativa.');return}if(!window.confirm(a==='edDeskPublish'?'Publicar esta questão para os estudantes?':'Criar nova revisão privada e invalidar os pareceres anteriores para publicação?'))return;result=await edUI?.deskAct(a==='edDeskPublish'?'publish':'correct',{confirmed,reason:$('edDeskReason')?.value,raw:$('edDeskDraft')?.value})}
+ if(e!==epoch||result?.stale)return;if(result?.ok||result?.redraw)home();msg(result?.note||'Mesa atualizada.');
+ }
  else if(a==='edStationBack'&&tab==='editorial'){edUI?.stationBack();home()}
  else if(['edStation','edStationOpen','edAssign','edCancel','edDeclare','edResolve','edReview'].includes(a)&&tab==='editorial'){
  const e=epoch;let result;
