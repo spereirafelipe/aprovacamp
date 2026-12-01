@@ -1,0 +1,721 @@
+{
+  "schema_version": 2,
+  "editorial_stage": "0.12.1",
+  "checked_at": "2026-11-30",
+  "policy": "Somente trechos verificados sustentam proposições delimitadas; não autorizam publicação automática. Conferência final humana e vigência necessárias.",
+  "records": [
+    {
+      "id": "PMC-CONTRATO-398",
+      "category": "certame",
+      "title": "Termo de Contrato 398/2026",
+      "issuer": "Prefeitura de Campinas / FCC",
+      "edition": "2026",
+      "url": "https://portal-adm.campinas.sp.gov.br/sites/default/files/contratos/TC%20398-26.pdf",
+      "status": "trecho_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [
+        {
+          "id": "E1",
+          "locator": "PDF p. 1; cláusulas 1.1.2–1.1.4",
+          "claim": "Objetivas com pelo menos 50 itens inéditos e cinco alternativas para 104 cargos; redação para 37 e discursivas para nove, conforme termo de referência.",
+          "competencies": [],
+          "use": "contexto_certame"
+        },
+        {
+          "id": "E2",
+          "locator": "PDF p. 10; cláusulas 12.1.26–12.1.27.1",
+          "claim": "Prevê diversificação de gabaritos nos casos indicados e elaboração do programa considerando sugestões das comissões.",
+          "competencies": [],
+          "use": "contexto_certame"
+        }
+      ],
+      "gap": "Contrato não fixa por si só o programa e pesos de cada cargo. Página 1 conferida também por imagem.",
+      "official_index": "https://portal-adm.campinas.sp.gov.br/node/151466",
+      "signed_at": "2026-11-04"
+    },
+    {
+      "id": "PMC-NOTICIA-20261026",
+      "category": "certame",
+      "title": "Campinas está preparando concursos com 485 vagas para diversas áreas",
+      "issuer": "Prefeitura de Campinas",
+      "edition": "26/10/2026",
+      "url": "https://www.campinas.sp.gov.br/noticias/campinas-esta-preparando-concursos-com-485-vagas-para-diversas-areas-150942",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Notícia localizada: 485 vagas/109 cargos. Não equivale a edital. Conferir novo edital antes de publicar itens vinculados ao programa."
+    },
+    {
+      "id": "SME-DIRETRIZES-AF-2015",
+      "category": "campinas",
+      "title": "Diretrizes Curriculares da Educação Básica para o Ensino Fundamental – Anos Finais: um processo contínuo de reflexão e ação",
+      "issuer": "SME Campinas",
+      "edition": "2ª ed. revisada, 2015 (ficha catalográfica menciona 2014; ISBN 978-85-86223-16-7)",
+      "url": "https://educa.campinas.sp.gov.br/sites/educa.campinas.sp.gov.br/files/2021-11/11%20Diretrizes%20Curriculares%20da%20Educa%C3%A7%C3%A3o%20B%C3%A1sica%20para%20o%20Ensino%20Fundamental%20Anos%20Finais%20(2%C2%AA%20Ed.).pdf",
+      "status": "trecho_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [
+        {
+          "id": "E1",
+          "locator": "pp. 16–17 impressas; PDF pp. 16–17 (1-based)",
+          "claim": "A edição revisada descreve elaboração coletiva com contribuições de profissionais e escolas; EJA possui documento separado.",
+          "competencies": [
+            {
+              "track": "comum",
+              "competency": "Diretrizes curriculares municipais"
+            },
+            {
+              "track": "comum",
+              "competency": "Currículo e PPP"
+            }
+          ],
+          "use": "conteudo"
+        },
+        {
+          "id": "E2",
+          "locator": "p. 123 impressa / PDF p. 123; quadro de gêneros discursivos",
+          "claim": "O quadro articula estrutura, circulação, recursos verbais e multissemióticos e efeitos de sentido em gêneros de imprensa.",
+          "competencies": [
+            {
+              "track": "portugues",
+              "competency": "Gêneros discursivos"
+            },
+            {
+              "track": "portugues",
+              "competency": "Multiletramentos"
+            }
+          ],
+          "use": "conteudo"
+        },
+        {
+          "id": "E3",
+          "locator": "cap. 17, pp. 141–143 impressas / PDF pp. 141–143",
+          "claim": "Fundamenta o ensino de inglês na perspectiva sociointeracional, considera diversidade cultural e enfatiza leitura entre as quatro habilidades.",
+          "competencies": [
+            {
+              "track": "ingles",
+              "competency": "Reading"
+            },
+            {
+              "track": "ingles",
+              "competency": "Interculturality and ELF"
+            }
+          ],
+          "use": "conteudo"
+        }
+      ],
+      "gap": "Leitura parcial do texto extraído; screenshot indisponível (cache miss). Cap. 20 Ciências começa na p. 173 segundo sumário; leitura substantiva ainda pendente. Documento anterior à BNCC: confirmar versão aplicável e eventual atualização local.",
+      "official_index": "https://educa.campinas.sp.gov.br/biblioteca"
+    },
+    {
+      "id": "SME-QUADROS-AF-2013",
+      "category": "campinas",
+      "title": "Quadros de Suporte Pedagógico das Diretrizes Curriculares do Ensino Fundamental — Anos Finais",
+      "issuer": "SME Campinas",
+      "edition": "2013",
+      "url": "https://educa.campinas.sp.gov.br/sites/educa.campinas.sp.gov.br/files/2021-11/07_quadros_anos_finais.pdf",
+      "status": "trecho_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [
+        {
+          "id": "E1",
+          "locator": "p. 11 impressa; PDF p. 12",
+          "claim": "Os quadros exemplificam relações entre objetivos, eixos e procedimentos didáticos para subsidiar e estimular reflexão sobre práticas contextualizadas.",
+          "competencies": [
+            {
+              "track": "comum",
+              "competency": "Diretrizes curriculares municipais"
+            },
+            {
+              "track": "comum",
+              "competency": "Planejamento e trabalho docente"
+            }
+          ],
+          "use": "conteudo"
+        },
+        {
+          "id": "E2",
+          "locator": "p. 31 impressa; PDF p. 32; Ciências, Ciclo III, 6º ano",
+          "claim": "Pesquisa escolar articula problematização, hipóteses, dados, registro e comunicação de resultados.",
+          "competencies": [
+            {
+              "track": "ciencias",
+              "competency": "Investigação científica"
+            }
+          ],
+          "use": "conteudo"
+        }
+      ],
+      "gap": "Leitura parcial por texto extraído; screenshot indisponível. Sumário localiza Ciências p. 30, Português p. 46 e Inglês p. 84 (impressas); demais quadros pendentes. Não tratar sugestões como obrigações normativas."
+    },
+    {
+      "id": "SME-BIBLIOTECA",
+      "category": "campinas",
+      "title": "Biblioteca da Secretaria Municipal de Educação",
+      "issuer": "SME Campinas",
+      "edition": "índice eletrônico",
+      "url": "https://educa.campinas.sp.gov.br/biblioteca",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Índice aberto: localizar e ler cada documento e verificar atualizações; não é fonte suficiente para gabarito."
+    },
+    {
+      "id": "SME-BASES-LEGAIS",
+      "category": "campinas",
+      "title": "Bases Legais",
+      "issuer": "SME Campinas",
+      "edition": "índice eletrônico",
+      "url": "https://educa.campinas.sp.gov.br/bases-legais",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Índice aponta LDB, ECA, Lei 10.639/2003, Lei municipal 12.501/2006, diretrizes e PME 15.029/2015; conferir atos consolidados."
+    },
+    {
+      "id": "SME-LEI-12501",
+      "category": "campinas",
+      "title": "Lei municipal 12.501/2006 — Sistema Municipal de Ensino",
+      "issuer": "Prefeitura de Campinas",
+      "edition": "13/03/2006; consolidação pendente",
+      "url": "https://educa.campinas.sp.gov.br/municipal",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Link oficial intermediário https://tinyurl.com/36p7nrhn retornou 403. Localizar texto atualizado incluindo alterações posteriores; sem artigos aprovados."
+    },
+    {
+      "id": "SME-PME-15029",
+      "category": "campinas",
+      "title": "Lei municipal 15.029/2015 — Plano Municipal de Educação",
+      "issuer": "Prefeitura de Campinas",
+      "edition": "2015; vigência e alterações pendentes",
+      "url": "https://educa.campinas.sp.gov.br/bases-legais",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Verificar plano, prazo, eventuais prorrogações/substituições e situação atual; não assumir vigência."
+    },
+    {
+      "id": "SME-AVALIACAO-V1",
+      "category": "campinas",
+      "title": "Avaliação como instância mediadora da qualidade da escola pública — vol. 1",
+      "issuer": "SME Campinas",
+      "edition": "edição pendente",
+      "url": "https://educa.campinas.sp.gov.br/sites/educa.campinas.sp.gov.br/files/2021-11/Livro_Avalia%C3%A7%C3%A3o_como_inst%C3%A2ncia_mediadora_da_qualidade_da_escola_p%C3%BAblica_v1.pdf",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "PDF excedeu limite de leitura (69.586.946 bytes). Obter arquivo e ler capítulos específicos."
+    },
+    {
+      "id": "SME-AVALIACAO-V2",
+      "category": "campinas",
+      "title": "Avaliação como instância mediadora da qualidade da escola pública — vol. 2",
+      "issuer": "SME Campinas",
+      "edition": "edição pendente",
+      "url": "https://educa.campinas.sp.gov.br/biblioteca",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Entrada 02 em Livros - Rede Municipal; leitura pendente."
+    },
+    {
+      "id": "SME-EE-2025",
+      "category": "campinas",
+      "title": "Princípios e fundamentos da política de Educação Especial da Rede Municipal de Ensino de Campinas",
+      "issuer": "SME Campinas",
+      "edition": "versão 2025",
+      "url": "https://educa.campinas.sp.gov.br/sites/educa.campinas.sp.gov.br/files/2025-05/Princ%C3%ADpios%20e%20Fundamentos%20da%20Educa%C3%A7%C3%A3o%20Especial%202025.pdf",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "PDF retornou timeout; conferir versão vigente e capítulos antes de usar."
+    },
+    {
+      "id": "SME-PPP-EE-2025",
+      "category": "campinas",
+      "title": "Orientações para a elaboração do Projeto Pedagógico e Planos de Ensino — Educação Especial",
+      "issuer": "SME Campinas",
+      "edition": "versão 2025",
+      "url": "https://educa.campinas.sp.gov.br/biblioteca",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Entrada 02 em Educação Especial; obter documento integral."
+    },
+    {
+      "id": "SME-ANTIRRACISTA",
+      "category": "campinas",
+      "title": "Orientações para a construção de uma Política de Educação Antirracista na Secretaria Municipal de Educação de Campinas",
+      "issuer": "SME Campinas",
+      "edition": "edição pendente",
+      "url": "https://educa.campinas.sp.gov.br/biblioteca",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Entrada 04 em Orientações Pedagógicas; leitura pendente."
+    },
+    {
+      "id": "SME-PESCO",
+      "category": "campinas",
+      "title": "Caderno Curricular Temático Vol. VI — Programa Pesquisa e Conhecimento na Escola (PESCO), partes 1 e 2",
+      "issuer": "SME Campinas",
+      "edition": "edições pendentes",
+      "url": "https://educa.campinas.sp.gov.br/biblioteca",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Entradas 07 e 08 em Cadernos Curriculares Temáticos; obter e ler ambas."
+    },
+    {
+      "id": "FED-LDB",
+      "category": "legislacao",
+      "title": "Lei 9.394/1996 — Diretrizes e Bases da Educação Nacional",
+      "issuer": "Presidência da República",
+      "edition": "texto compilado consultado em 30/11/2026",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l9394compilado.htm",
+      "status": "trecho_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [
+        {
+          "id": "E1",
+          "locator": "art. 12, I e XII; art. 13, I–IV",
+          "claim": "A escola elabora e executa a proposta pedagógica; docentes participam da elaboração, planejam o trabalho, zelam pela aprendizagem e adotam recuperação.",
+          "competencies": [
+            {
+              "track": "comum",
+              "competency": "LDB"
+            },
+            {
+              "track": "comum",
+              "competency": "Currículo e PPP"
+            },
+            {
+              "track": "comum",
+              "competency": "Planejamento e trabalho docente"
+            }
+          ],
+          "use": "conteudo"
+        },
+        {
+          "id": "E2",
+          "locator": "art. 14, caput e incisos I–II; redação Lei 14.644/2023",
+          "claim": "Distingue participação de profissionais na elaboração do projeto e participação das comunidades escolar e local nas instâncias colegiadas.",
+          "competencies": [
+            {
+              "track": "comum",
+              "competency": "LDB"
+            },
+            {
+              "track": "comum",
+              "competency": "Gestão democrática"
+            }
+          ],
+          "use": "conteudo"
+        },
+        {
+          "id": "E3",
+          "locator": "art. 14-A; Lei 15.001/2024",
+          "claim": "Acrescenta dever de transparência e acesso a informações das redes de ensino.",
+          "competencies": [
+            {
+              "track": "comum",
+              "competency": "LDB"
+            }
+          ],
+          "use": "conteudo"
+        },
+        {
+          "id": "E4",
+          "locator": "art. 12, VIII, alíneas a–b; Lei 15.231/2025",
+          "claim": "Atualiza hipóteses de comunicação ao Conselho Tutelar; conferir redação literal antes de formular itens.",
+          "competencies": [
+            {
+              "track": "comum",
+              "competency": "LDB"
+            }
+          ],
+          "use": "conteudo"
+        }
+      ],
+      "gap": "Vigência consultada nos dispositivos indicados; revalidar imediatamente antes de aprovar item. Art. 24, 26, 37 e 58–60 são backlog, não evidências lidas nesta etapa.",
+      "normative": true
+    },
+    {
+      "id": "FED-ECA",
+      "category": "legislacao",
+      "title": "Lei 8.069/1990 — Estatuto da Criança e do Adolescente",
+      "issuer": "Presidência da República",
+      "edition": "texto compilado consultado em 30/11/2026",
+      "url": "https://www.planalto.gov.br/ccivil_03/leis/l8069compilado.htm",
+      "status": "trecho_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [
+        {
+          "id": "E1",
+          "locator": "art. 53, I–V e parágrafo único",
+          "claim": "Direitos educacionais incluem respeito, acesso/permanência, contestação de critérios avaliativos e participação de responsáveis nas propostas educacionais.",
+          "competencies": [
+            {
+              "track": "comum",
+              "competency": "ECA"
+            }
+          ],
+          "use": "conteudo"
+        },
+        {
+          "id": "E2",
+          "locator": "art. 54, I–III; texto exibido atribui I e II à Lei 15.555/2026",
+          "claim": "O texto compilado exibido traz faixa obrigatória de 4–17 anos, revoga inciso II e mantém referência ao atendimento educacional especializado no III.",
+          "competencies": [
+            {
+              "track": "comum",
+              "competency": "ECA"
+            }
+          ],
+          "use": "conteudo"
+        }
+      ],
+      "gap": "A alteração de 2026 deve ser conferida diretamente na lei modificadora e sua cláusula de vigência antes de uso; E2 não liberada para encomenda.",
+      "normative": true,
+      "hold_evidence": [
+        "E2"
+      ]
+    },
+    {
+      "id": "FED-LBI",
+      "category": "legislacao",
+      "title": "Lei 13.146/2015 — Lei Brasileira de Inclusão",
+      "issuer": "Presidência da República",
+      "edition": "texto oficial consultado em 30/11/2026",
+      "url": "https://planalto.gov.br/ccivil_03/_ato2015-2018/2015/lei/l13146.htm",
+      "status": "trecho_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [
+        {
+          "id": "E1",
+          "locator": "arts. 27 e 28, I",
+          "claim": "Direito à educação em sistema inclusivo e à aprendizagem ao longo da vida; dever público de assegurar esse sistema.",
+          "competencies": [
+            {
+              "track": "comum",
+              "competency": "Educação inclusiva"
+            }
+          ],
+          "use": "conteudo"
+        }
+      ],
+      "gap": "Demais incisos do art. 28, alterações e regulamentações pendentes de conferência específica.",
+      "normative": true
+    },
+    {
+      "id": "FED-BNCC",
+      "category": "legislacao",
+      "title": "Base Nacional Comum Curricular — Educação Infantil e Ensino Fundamental",
+      "issuer": "MEC",
+      "edition": "etapas homologadas em 2017; edição PDF pendente",
+      "url": "https://basenacionalcomum.mec.gov.br/a-base",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Portal oficial localizado; PDF https://basenacionalcomum.mec.gov.br/images/BNCC_20dez_site.pdf retornou 403. Obter PDF oficial ou planilha, registrar páginas/habilidades e atos pertinentes."
+    },
+    {
+      "id": "FED-DECRETO-12773",
+      "category": "legislacao",
+      "title": "Decreto 12.773/2025, altera Decreto 12.686/2025",
+      "issuer": "Presidência da República",
+      "edition": "2025",
+      "url": "https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/decreto/d12773.htm",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Localizado ato modificador da Política Nacional de Educação Especial Inclusiva. Ler texto consolidado, alterações e vigência; sem questões ainda."
+    },
+    {
+      "id": "SCI-OPENSTAX-GEN",
+      "category": "especialidades",
+      "title": "Biology 2e — Mendel’s Experiments and the Laws of Probability",
+      "issuer": "OpenStax",
+      "edition": "2ª ed.; seção 12.1",
+      "url": "https://openstax.org/books/biology-2e/pages/12-1-mendels-experiments-and-the-laws-of-probability",
+      "status": "trecho_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [
+        {
+          "id": "E1",
+          "locator": "§12.1; Learning Objectives e descrição dos cruzamentos F1/F2",
+          "claim": "Experimentos de Mendel permitem interpretar cruzamentos monohíbridos e aplicar probabilidades sob premissas mendelianas.",
+          "competencies": [
+            {
+              "track": "ciencias",
+              "competency": "Genética"
+            }
+          ],
+          "use": "conteudo"
+        }
+      ],
+      "gap": "Referência complementar aberta, não obra confirmada do próximo edital. Especificar dominância, segregação e hipóteses por item."
+    },
+    {
+      "id": "SCI-OPENSTAX-EVOL",
+      "category": "especialidades",
+      "title": "Biology 2e — Population Evolution",
+      "issuer": "OpenStax",
+      "edition": "2ª ed.; seção 19.1",
+      "url": "https://openstax.org/books/biology-2e/pages/19-1-population-evolution",
+      "status": "trecho_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [
+        {
+          "id": "E1",
+          "locator": "§19.1; equilíbrio de Hardy-Weinberg, fig. 19.2",
+          "claim": "Relaciona frequências alélicas e genotípicas em equilíbrio; desvios motivam investigação de forças evolutivas.",
+          "competencies": [
+            {
+              "track": "ciencias",
+              "competency": "Evolução"
+            },
+            {
+              "track": "ciencias",
+              "competency": "Genética"
+            }
+          ],
+          "use": "conteudo"
+        }
+      ],
+      "gap": "Não inferir seleção como causa única de desvio; referência complementar."
+    },
+    {
+      "id": "SCI-OPENSTAX-QUIM",
+      "category": "especialidades",
+      "title": "Chemistry 2e — Reaction Stoichiometry",
+      "issuer": "OpenStax",
+      "edition": "2ª ed.; seção 4.3",
+      "url": "https://openstax.org/books/chemistry-2e/pages/4-3-reaction-stoichiometry",
+      "status": "trecho_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [
+        {
+          "id": "E1",
+          "locator": "§4.3; equação de síntese de amônia e fatores estequiométricos",
+          "claim": "Coeficientes de equação balanceada fundamentam relações quantitativas entre reagentes e produtos.",
+          "competencies": [
+            {
+              "track": "ciencias",
+              "competency": "Química"
+            }
+          ],
+          "use": "conteudo"
+        }
+      ],
+      "gap": "Rever seções específicas de limitante, rendimento e termodinâmica antes de usá-las; referência complementar."
+    },
+    {
+      "id": "SCI-OPENSTAX-FISIO",
+      "category": "especialidades",
+      "title": "Anatomy and Physiology 2e — Homeostasis",
+      "issuer": "OpenStax",
+      "edition": "2ª ed.; seção 1.5",
+      "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/1-5-homeostasis",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Seção localizada; leitura integral e conferência das figuras/exemplos pendentes."
+    },
+    {
+      "id": "SCI-SASSERON-2015",
+      "category": "especialidades",
+      "title": "Alfabetização científica, ensino por investigação e argumentação: relações entre ciências da natureza e escola",
+      "issuer": "Lúcia Helena Sasseron; Ensaio Pesquisa em Educação em Ciências",
+      "edition": "2015, v. 17, número especial",
+      "url": "https://www.scielo.br/j/epec/a/K556Lc5V7Lnh8QcckBTTMcq/?lang=pt",
+      "status": "trecho_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [
+        {
+          "id": "E1",
+          "locator": "introdução e resumo; HTML",
+          "claim": "Articula alfabetização científica, investigação e argumentação com a constituição de cultura científica escolar.",
+          "competencies": [
+            {
+              "track": "ciencias",
+              "competency": "Investigação científica"
+            },
+            {
+              "track": "ciencias",
+              "competency": "Didática de Ciências e BNCC"
+            }
+          ],
+          "use": "conteudo"
+        }
+      ],
+      "gap": "Leitura de trecho; páginas impressas e DOI ainda a confirmar. Não substituir a leitura da obra de Carvalho indicada historicamente."
+    },
+    {
+      "id": "POR-LETRAMENTO-VARIACAO",
+      "category": "especialidades",
+      "title": "Letramento, variação lingüística e ensino de português",
+      "issuer": "Linguagem em (Dis)curso; SciELO",
+      "edition": "artigo; dados bibliográficos completos pendentes",
+      "url": "https://www.scielo.br/j/ld/a/tLbgRgT7dG7BqsJGr33Yt4L/?format=html&lang=pt&ilang=pt_BR",
+      "status": "trecho_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [
+        {
+          "id": "E1",
+          "locator": "resumo e conclusão, HTML; parágrafos finais antes das referências",
+          "claim": "Discute o ensino de variedades linguísticas articulado à leitura e à escrita de textos socialmente situados, em vez de reduzir letramento à gramática prescritiva.",
+          "competencies": [
+            {
+              "track": "portugues",
+              "competency": "Variação linguística"
+            },
+            {
+              "track": "portugues",
+              "competency": "Ensino de Português"
+            },
+            {
+              "track": "comum",
+              "competency": "Alfabetização e letramento"
+            }
+          ],
+          "use": "conteudo"
+        }
+      ],
+      "gap": "Conferir autoria, ano, volume e páginas antes de citação bibliográfica final; referência complementar, não prova de bibliografia oficial.",
+      "hold_evidence": [
+        "E1"
+      ]
+    },
+    {
+      "id": "ING-BC-ASSESSMENT",
+      "category": "especialidades",
+      "title": "Different ways to assess learning",
+      "issuer": "British Council — TeachingEnglish",
+      "edition": "recurso eletrônico; data editorial não confirmada",
+      "url": "https://www.teachingenglish.org.uk/professional-development/teachers/assessing-learning/different-ways-assess-learning",
+      "status": "trecho_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [
+        {
+          "id": "E1",
+          "locator": "While viewing 1 e 2; transcrição 14:23–19:36",
+          "claim": "Distingue avaliação para certificação, adaptação do ensino e participação reflexiva do aprendiz; enfatiza feedback acionável.",
+          "competencies": [
+            {
+              "track": "ingles",
+              "competency": "Assessment and literacy"
+            },
+            {
+              "track": "comum",
+              "competency": "Avaliação formativa"
+            }
+          ],
+          "use": "conteudo"
+        }
+      ],
+      "gap": "Contexto de formação docente, com exemplos CLIL primário; adaptar com cuidado a anos finais. Não é bibliografia obrigatória confirmada."
+    },
+    {
+      "id": "ING-CAMBRIDGE-CONTRAST",
+      "category": "especialidades",
+      "title": "English Grammar Today — Conjunctions: contrasting",
+      "issuer": "Cambridge Dictionary",
+      "edition": "recurso eletrônico",
+      "url": "https://dictionary.cambridge.org/us/grammar/british-grammar/conjunctions-contrasting",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Resultado de busca localizado, abertura direta retornou 403. Não usar como evidência final sem leitura, inclusive exceções de construções reduzidas."
+    },
+    {
+      "id": "FCC-CAMPINAS-CIEN-2016",
+      "category": "provas",
+      "title": "FCC Campinas 2016 — Professor de Educação Básica III – Ciências",
+      "issuer": "Magna Concursos (repositório secundário)",
+      "edition": "2016",
+      "url": "https://www.magnaconcursos.com/questoes/concursos/pref-campinas-sp-fcc-2016/professor-educacao-basica-ciencias",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Página aberta declara 46 questões; faltam quatro frente à estrutura histórica de 50. Recorte não representativo. Conferir caderno, numeração e gabarito oficial; usar somente análise de estilo, não reproduzir itens.",
+      "origin": "historica",
+      "board": "FCC",
+      "municipality": "Campinas"
+    },
+    {
+      "id": "FCC-CAMPINAS-ING-2016",
+      "category": "provas",
+      "title": "FCC Campinas 2016 — Professor Adjunto II – Inglês",
+      "issuer": "Qconcursos (repositório secundário)",
+      "edition": "2016",
+      "url": "https://www.qconcursos.com/questoes-de-concursos/provas/prefeitura-de-campinas-sp-2016-prefeitura-de-campinas-sp-professor-adjunto-ii-ingles/questoes?page=2",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Página de questões localizada e aberta; codificação individual, caderno e gabarito oficial ainda pendentes.",
+      "origin": "historica",
+      "board": "FCC",
+      "municipality": "Campinas"
+    },
+    {
+      "id": "FCC-BA-POR-2018",
+      "category": "provas",
+      "title": "FCC SEC-BA — Professor Padrão P – Língua Portuguesa",
+      "issuer": "Qconcursos (repositório secundário)",
+      "edition": "25/02/2018",
+      "url": "https://www.qconcursos.com/questoes-de-concursos/provas/fcc-2018-sec-ba-professor-padrao-p-lingua-portuguesa",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Página identifica 50 itens; prova comparável de outra rede, não Campinas. Conferir caderno e gabarito, separar blocos gerais/específicos; classificação da plataforma não substitui codificação própria.",
+      "origin": "comparavel",
+      "board": "FCC",
+      "municipality": null
+    },
+    {
+      "id": "VUNESP-PCAM2203",
+      "category": "provas",
+      "title": "Áreas da Educação e Administração — PCAM2203",
+      "issuer": "Fundação Vunesp",
+      "edition": "2022",
+      "url": "https://www.vunesp.com.br/PCAM2203",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Projeto oficial localizado; recuperar edital 02/2022 e anexos por cargo para confirmar referências históricas. Relatório original é pista, não substitui edital.",
+      "origin": "historica",
+      "board": "Vunesp",
+      "municipality": "Campinas"
+    },
+    {
+      "id": "VUNESP-PCAM2306",
+      "category": "provas",
+      "title": "Concurso Educação — PCAM2306",
+      "issuer": "Fundação Vunesp",
+      "edition": "2023",
+      "url": "https://www.vunesp.com.br/PCAM2306",
+      "status": "pendente",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "URL recuperada do relatório original, não reaberta nesta rodada; localizar edital, cadernos e gabaritos oficiais.",
+      "origin": "historica",
+      "board": "Vunesp",
+      "municipality": "Campinas"
+    },
+    {
+      "id": "INEP-GUIA-ITENS",
+      "category": "metodologia",
+      "title": "Guia de Elaboração e Revisão de Itens — BNI-ES Enade",
+      "issuer": "Inep",
+      "edition": "índice atualizado em 02/04/2026; edição do guia a confirmar",
+      "url": "https://www.gov.br/inep/pt-br/areas-de-atuacao/avaliacao-e-exames-educacionais/bni/outros-documentos",
+      "status": "indice_verificado",
+      "checked_at": "2026-11-30",
+      "evidence": [],
+      "gap": "Localizado no índice oficial; conferir versão integral e restrições de reprodução. Referência técnica complementar, não manual da FCC."
+    }
+  ]
+}

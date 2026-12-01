@@ -1,0 +1,49 @@
+{
+  "checked_at": "2026-11-30",
+  "records": [
+    {
+      "track": "ciencias",
+      "authors": [
+        "Atkins e Jones",
+        "Anna Maria Pessoa de Carvalho",
+        "Isabel Carvalho",
+        "Futuyma",
+        "GREF"
+      ],
+      "basis": "Relatório documental anterior, bibliografia Vunesp 2022; confirmar títulos, edições e páginas no edital oficial e obras.",
+      "status": "pendente",
+      "source_id": "VUNESP-PCAM2203"
+    },
+    {
+      "track": "portugues",
+      "authors": [
+        "Antunes",
+        "Bakhtin",
+        "Bortoni-Ricardo",
+        "Dolz e Schneuwly",
+        "Geraldi",
+        "Kleiman",
+        "Koch",
+        "Marcuschi",
+        "Rojo"
+      ],
+      "basis": "Relatório documental anterior, bibliografia Vunesp 2022; confirmar títulos, edições e páginas.",
+      "status": "pendente",
+      "source_id": "VUNESP-PCAM2203"
+    },
+    {
+      "track": "ingles",
+      "authors": [
+        "Almeida Filho",
+        "Brown",
+        "Harmer",
+        "Larsen-Freeman",
+        "Paiva",
+        "Rajagopalan"
+      ],
+      "basis": "Relatório documental anterior, bibliografia Vunesp 2022; confirmar títulos, edições e páginas.",
+      "status": "pendente",
+      "source_id": "VUNESP-PCAM2203"
+    }
+  ]
+}

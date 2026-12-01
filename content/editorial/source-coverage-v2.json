@@ -1,0 +1,500 @@
+{
+  "checked_at": "2026-11-30",
+  "definition": "Recorte mapeado não equivale a competência integralmente documentada",
+  "mapped": 18,
+  "total": 64,
+  "coverage": [
+    {
+      "track": "comum",
+      "axis": "Português geral",
+      "competency": "Interpretação",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "comum",
+      "axis": "Português geral",
+      "competency": "Coesão e coerência",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "comum",
+      "axis": "Português geral",
+      "competency": "Semântica e argumentação",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "comum",
+      "axis": "Português geral",
+      "competency": "Morfossintaxe e norma-padrão",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "comum",
+      "axis": "Pedagogia",
+      "competency": "Gestão democrática",
+      "evidence": [
+        "FED-LDB:E2"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "comum",
+      "axis": "Pedagogia",
+      "competency": "Avaliação formativa",
+      "evidence": [
+        "ING-BC-ASSESSMENT:E1"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "comum",
+      "axis": "Pedagogia",
+      "competency": "Currículo e PPP",
+      "evidence": [
+        "SME-DIRETRIZES-AF-2015:E1",
+        "FED-LDB:E1"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "comum",
+      "axis": "Pedagogia",
+      "competency": "Tendências pedagógicas",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "comum",
+      "axis": "Pedagogia",
+      "competency": "Aprendizagem e desenvolvimento",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "comum",
+      "axis": "Pedagogia",
+      "competency": "Planejamento e trabalho docente",
+      "evidence": [
+        "SME-QUADROS-AF-2013:E1",
+        "FED-LDB:E1"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "comum",
+      "axis": "Pedagogia",
+      "competency": "Alfabetização e letramento",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "comum",
+      "axis": "Legislação e inclusão",
+      "competency": "LDB",
+      "evidence": [
+        "FED-LDB:E1",
+        "FED-LDB:E2",
+        "FED-LDB:E3",
+        "FED-LDB:E4"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "comum",
+      "axis": "Legislação e inclusão",
+      "competency": "ECA",
+      "evidence": [
+        "FED-ECA:E1"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "comum",
+      "axis": "Legislação e inclusão",
+      "competency": "BNCC",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "comum",
+      "axis": "Legislação e inclusão",
+      "competency": "Educação inclusiva",
+      "evidence": [
+        "FED-LBI:E1"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "comum",
+      "axis": "Legislação e inclusão",
+      "competency": "Direitos humanos e diversidade",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "comum",
+      "axis": "Legislação e inclusão",
+      "competency": "EJA",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "comum",
+      "axis": "Campinas",
+      "competency": "Diretrizes curriculares municipais",
+      "evidence": [
+        "SME-DIRETRIZES-AF-2015:E1",
+        "SME-QUADROS-AF-2013:E1"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "comum",
+      "axis": "Campinas",
+      "competency": "Avaliação na rede",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "comum",
+      "axis": "Campinas",
+      "competency": "Bases legais da SME",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "comum",
+      "axis": "Campinas",
+      "competency": "Cadernos temáticos",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "comum",
+      "axis": "Blocos variáveis",
+      "competency": "Matemática",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "comum",
+      "axis": "Blocos variáveis",
+      "competency": "Raciocínio lógico",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "comum",
+      "axis": "Blocos variáveis",
+      "competency": "Informática",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "comum",
+      "axis": "Blocos variáveis",
+      "competency": "Atualidades",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ciencias",
+      "axis": "Vida e evolução",
+      "competency": "Evolução",
+      "evidence": [
+        "SCI-OPENSTAX-EVOL:E1"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "ciencias",
+      "axis": "Vida e evolução",
+      "competency": "Ecologia",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ciencias",
+      "axis": "Vida e evolução",
+      "competency": "Genética",
+      "evidence": [
+        "SCI-OPENSTAX-GEN:E1",
+        "SCI-OPENSTAX-EVOL:E1"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "ciencias",
+      "axis": "Vida e evolução",
+      "competency": "Fisiologia humana",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ciencias",
+      "axis": "Vida e evolução",
+      "competency": "Saúde e microbiologia",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ciencias",
+      "axis": "Vida e evolução",
+      "competency": "Reprodução e sexualidade",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ciencias",
+      "axis": "Vida e evolução",
+      "competency": "Diversidade dos seres vivos",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ciencias",
+      "axis": "Matéria e energia",
+      "competency": "Química",
+      "evidence": [
+        "SCI-OPENSTAX-QUIM:E1"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "ciencias",
+      "axis": "Matéria e energia",
+      "competency": "Termologia",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ciencias",
+      "axis": "Matéria e energia",
+      "competency": "Mecânica",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ciencias",
+      "axis": "Matéria e energia",
+      "competency": "Eletricidade e óptica",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ciencias",
+      "axis": "Terra e Universo",
+      "competency": "Astronomia",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ciencias",
+      "axis": "Terra e Universo",
+      "competency": "Geociências e clima",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ciencias",
+      "axis": "Ensino de Ciências",
+      "competency": "Investigação científica",
+      "evidence": [
+        "SME-QUADROS-AF-2013:E2",
+        "SCI-SASSERON-2015:E1"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "ciencias",
+      "axis": "Ensino de Ciências",
+      "competency": "Ciência, tecnologia e sociedade",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ciencias",
+      "axis": "Ensino de Ciências",
+      "competency": "Didática de Ciências e BNCC",
+      "evidence": [
+        "SCI-SASSERON-2015:E1"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "portugues",
+      "axis": "Texto e discurso",
+      "competency": "Gêneros discursivos",
+      "evidence": [
+        "SME-DIRETRIZES-AF-2015:E2"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "portugues",
+      "axis": "Texto e discurso",
+      "competency": "Coesão",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "portugues",
+      "axis": "Texto e discurso",
+      "competency": "Semântica e argumentação",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "portugues",
+      "axis": "Texto e discurso",
+      "competency": "Intertextualidade",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "portugues",
+      "axis": "Texto e discurso",
+      "competency": "Leitura e produção textual",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "portugues",
+      "axis": "Língua em uso",
+      "competency": "Variação linguística",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "portugues",
+      "axis": "Língua em uso",
+      "competency": "Morfossintaxe",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "portugues",
+      "axis": "Língua em uso",
+      "competency": "Oralidade e escrita",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "portugues",
+      "axis": "Língua em uso",
+      "competency": "Norma-padrão e ortografia",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "portugues",
+      "axis": "Literatura e didática",
+      "competency": "Formação do leitor",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "portugues",
+      "axis": "Literatura e didática",
+      "competency": "Literatura",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "portugues",
+      "axis": "Literatura e didática",
+      "competency": "Ensino de Português",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "portugues",
+      "axis": "Literatura e didática",
+      "competency": "Multiletramentos",
+      "evidence": [
+        "SME-DIRETRIZES-AF-2015:E2"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "ingles",
+      "axis": "Language in use",
+      "competency": "Reading",
+      "evidence": [
+        "SME-DIRETRIZES-AF-2015:E3"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "ingles",
+      "axis": "Language in use",
+      "competency": "Vocabulary in context",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ingles",
+      "axis": "Language in use",
+      "competency": "Grammar in use",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ingles",
+      "axis": "Language in use",
+      "competency": "Cohesion and discourse",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ingles",
+      "axis": "Language in use",
+      "competency": "Phonology",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ingles",
+      "axis": "Language teaching",
+      "competency": "Communicative approach",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ingles",
+      "axis": "Language teaching",
+      "competency": "Task-based learning",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ingles",
+      "axis": "Language teaching",
+      "competency": "Interculturality and ELF",
+      "evidence": [
+        "SME-DIRETRIZES-AF-2015:E3"
+      ],
+      "stage": "trecho_mapeado"
+    },
+    {
+      "track": "ingles",
+      "axis": "Language teaching",
+      "competency": "Teaching children and adolescents",
+      "evidence": [],
+      "stage": "lacuna"
+    },
+    {
+      "track": "ingles",
+      "axis": "Language teaching",
+      "competency": "Assessment and literacy",
+      "evidence": [
+        "ING-BC-ASSESSMENT:E1"
+      ],
+      "stage": "trecho_mapeado"
+    }
+  ]
+}
