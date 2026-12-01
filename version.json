@@ -1,4 +1,4 @@
 {
-  "version": "0.13.4",
-  "notes": "Planejador editorial por competências, evidências e famílias. Geração de encomendas privadas, sem produção automática."
+  "version": "0.13.5",
+  "notes": "Central de pesquisa documental: lacunas, encomendas e triagem de candidatos."
 }

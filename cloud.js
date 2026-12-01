@@ -161,6 +161,11 @@ app.addEventListener('click',async e=>{const b=e.target.closest('button[data-a]'
  else if(a==='refresh'||a==='home'){const e=epoch;if(a==='refresh'){await load();if(e!==epoch)return;await rewardUI?.load();if(e!==epoch)return;await edUI?.load()}if(e!==epoch)return;if(a==='refresh')await studioUI?.load();if(e!==epoch)return;if(tab==='coop'){await cpLoad();if(e===epoch)await sgLoad()}if(e===epoch)home()}
  else if(a==='start')await start(v);
  else if(a==='edOpen'||a==='edAccess'||a==='edRefresh'){const e=epoch;const ok=await edUI?.load();if(e!==epoch)return;if(edUI?.access())tab='editorial';else tab='settings';home();if(!ok)msg('Não foi possível confirmar a autorização editorial.');else if(!edUI?.access())msg('Sua conta não possui autorização editorial.');}
+ else if(a==='edResearchBack'&&tab==='editorial'){edUI?.researchBack();home()}
+ else if(a==='edResearch'&&tab==='editorial'){const e=epoch,result=await edUI?.researchLoad();if(e!==epoch||result?.stale)return;home();msg(result?.note||'Pesquisa indisponível.')}
+ else if(a==='edResearchBuild'&&tab==='editorial'){const result=edUI?.researchBuild($('edResearchTrack')?.value,$('edResearchStage')?.value,$('edResearchLimit')?.value);if(result?.ok)home();msg(result?.note||'Encomenda indisponível.')}
+ else if(a==='edResearchIntake'&&tab==='editorial'){const result=edUI?.researchIntake($('edResearchRaw')?.value);home();msg(result?.note||'Triagem indisponível.')}
+ else if(['edResearchCopy','edResearchExportCopy'].includes(a)&&tab==='editorial'){const el=$(a==='edResearchCopy'?'edResearchOrder':'edResearchExport');if(!el)return;const e=epoch;try{await navigator.clipboard.writeText(el.value);if(e===epoch)msg('Texto copiado.')}catch{if(e===epoch){el.focus();el.select();msg('Seleção pronta. Copie com Ctrl+C.')}}}
  else if(a==='edPlannerBack'&&tab==='editorial'){edUI?.plannerBack();home()}
  else if(a==='edPlanner'&&tab==='editorial'){const e=epoch,result=await edUI?.plannerLoad();if(e!==epoch||result?.stale)return;home();msg(result?.note||'Planejador atualizado.')}
  else if(a==='edPlannerBuild'&&tab==='editorial'){const result=edUI?.plannerBuild($('edPlanSize')?.value,$('edPlanMode')?.value,$('edPlanBatch')?.value);home();msg(result?.note||'Encomenda não gerada.')}

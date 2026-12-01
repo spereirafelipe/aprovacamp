@@ -5,11 +5,11 @@ const ACEditorial=(()=>{
  const events={role_granted:'Autorização concedida',role_changed:'Autorização modificada',role_removed:'Autorização removida',batch_created:'Lote de planejamento criado',batch_imported:'Lote importado como rascunho'};
  const states={planning:'Planejamento',imported:'Importado',reviewing:'Em revisão',closed:'Encerrado'};
  function create({client,identity}){
-  let seq=0,state={role:'none'},ready=false,error=false,prepared=null,station=null,detail=null,desk=null,deskDetail=null,plannerSnapshot=null,plannerPlan=null,plannerError='';
-  function reset(){prepared=null;station=null;detail=null;desk=null;deskDetail=null;plannerSnapshot=null;plannerPlan=null;plannerError='';seq++;state={role:'none'};ready=false;error=false}
+  let seq=0,state={role:'none'},ready=false,error=false,prepared=null,station=null,detail=null,desk=null,deskDetail=null,plannerSnapshot=null,plannerPlan=null,plannerError='',research=null,researchError='';
+  function reset(){prepared=null;station=null;detail=null;desk=null;deskDetail=null;plannerSnapshot=null;plannerPlan=null;plannerError='';research=null;researchError='';seq++;state={role:'none'};ready=false;error=false}
   function same(t,id){const now=identity();return t===seq&&!!id.uid&&now.uid===id.uid&&now.epoch===id.epoch}
   async function load(){
-   const id=identity(),t=++seq;prepared=null;station=null;detail=null;desk=null;deskDetail=null;plannerSnapshot=null;plannerPlan=null;plannerError='';state={role:'none'};ready=false;error=false;
+   const id=identity(),t=++seq;prepared=null;station=null;detail=null;desk=null;deskDetail=null;plannerSnapshot=null;plannerPlan=null;plannerError='';research=null;researchError='';state={role:'none'};ready=false;error=false;
    if(!id.uid)return false;
    try{const r=await client.rpc('ac_editorial_overview_v130');if(!same(t,id))return false;
     if(r.error||!r.data||!['admin','reviewer','none'].includes(r.data.role))throw Error('overview');
@@ -29,7 +29,7 @@ const ACEditorial=(()=>{
    }catch{if(!same(t,who))return {ok:false,stale:true};await load();return {ok:false,note:'Criação não confirmada. Atualize a lista antes de tentar novamente.'}}
   }
 
-  function discard(){prepared=null;station=null;detail=null;desk=null;deskDetail=null;plannerSnapshot=null;plannerPlan=null;plannerError='';seq++;}
+  function discard(){prepared=null;station=null;detail=null;desk=null;deskDetail=null;plannerSnapshot=null;plannerPlan=null;plannerError='';research=null;researchError='';seq++;}
   function hasPreview(){return !!prepared}
   async function preview(batch,raw){
    prepared=null;
@@ -74,7 +74,7 @@ const ACEditorial=(()=>{
   const phases={assigned:'Aguardando resolução',resolved:'Aguardando parecer',reviewed:'Parecer registrado',cancelled:'Cancelada'};
   const outcomes={recommend:'Recomendação editorial',corrections:'Correções solicitadas'};
   const keyLetter=n=>Number.isInteger(n)&&n>=0&&n<5?'ABCDE'[n]:'—';
-  function stationBack(){station=null;detail=null;desk=null;deskDetail=null;plannerSnapshot=null;plannerPlan=null;plannerError='';seq++}
+  function stationBack(){station=null;detail=null;desk=null;deskDetail=null;plannerSnapshot=null;plannerPlan=null;plannerError='';research=null;researchError='';seq++}
   async function stationRPC(op,payload={}){
    if(!access())return {ok:false,note:'Acesso editorial não confirmado.'};
    const who=identity(),t=++seq;
@@ -130,7 +130,7 @@ const ACEditorial=(()=>{
 
 
   const deskStates={awaiting:'Aguardando parecer',pending:'Revisão em andamento',corrections:'Correções necessárias',hold:'Retida para conferência',ready:'Apta à autorização',not_current:'Snapshot não vigente'};
-  function deskBack(){desk=null;deskDetail=null;plannerSnapshot=null;plannerPlan=null;plannerError='';seq++}
+  function deskBack(){desk=null;deskDetail=null;plannerSnapshot=null;plannerPlan=null;plannerError='';research=null;researchError='';seq++}
   async function deskRPC(op,payload={}){
    if(!access()||state.role!=='admin')return {ok:false,note:'Acesso administrativo não confirmado.'};
    const who=identity(),t=++seq;
@@ -174,7 +174,7 @@ const ACEditorial=(()=>{
   }
 
 
-  function plannerBack(){plannerSnapshot=null;plannerPlan=null;plannerError='';seq++}
+  function plannerBack(){plannerSnapshot=null;plannerPlan=null;plannerError='';research=null;researchError='';seq++}
   async function plannerLoad(){
    if(!access()||state.role!=='admin')return {ok:false,note:'Acesso administrativo não confirmado.'};
    const who=identity(),t=++seq;plannerBack();const token=seq;station=null;detail=null;desk=null;deskDetail=null;
@@ -199,20 +199,56 @@ const ACEditorial=(()=>{
    return top+controls+summary+result+gaps;
   }
 
+
+  function researchBack(){research=null;researchError='';seq++}
+  async function researchLoad(fetcher=fetch){
+   if(!access()||state.role!=='admin')return {ok:false,note:'Acesso administrativo não confirmado.'};
+   plannerBack();prepared=null;station=null;detail=null;desk=null;deskDetail=null;const who=identity(),t=++seq;
+   try{
+    const r=await client.rpc('ac_editorial_planner_v134');if(!same(t,who))return {ok:false,stale:true};
+    if(r.error){if(r.error.code==='42501'){await load();return {ok:false,redraw:true,note:'Autorização revogada.'}}throw Error('Inventário indisponível.')}
+    const a=ACPlanner.analyze(r.data),paths=['source-coverage-v2.json','source-register-v2.json','bibliography-backlog-v2.json'];
+    const library=await Promise.all(paths.map(async p=>{const res=await fetcher('content/editorial/'+p+'?v=0135',{cache:'no-store',credentials:'same-origin'});if(!res.ok)throw Error('Biblioteca indisponível.');return res.json()}));
+    if(!same(t,who))return {ok:false,stale:true};
+    const rows=ACDocResearch.queue(a,...library);
+    research={rows,asOf:a.as_of,track:'all',stage:'lacuna',limit:8,tasks:ACDocResearch.select(rows),triage:null,raw:''};return {ok:true,note:'Fila documental atualizada.'};
+   }catch(e){if(!same(t,who))return {ok:false,stale:true};researchError=String(e.message||e).slice(0,200);return {ok:false,redraw:true,note:researchError}}
+  }
+  function researchBuild(track,stage,limit){
+   if(!research||!access()||state.role!=='admin')return {ok:false,note:'Consulta não confirmada.'};
+   try{const tasks=ACDocResearch.select(research.rows,{track,stage,limit:Number(limit)});Object.assign(research,{track,stage,limit:Number(limit),tasks,triage:null,raw:''});researchError='';return {ok:true,note:'Encomenda documental preparada; nenhuma fonte aceita.'}}catch(e){return {ok:false,note:String(e.message||e)}}
+  }
+  function researchIntake(raw){
+   if(!research||!access()||state.role!=='admin')return {ok:false,note:'Consulta não confirmada.'};
+   research.triage=null;research.raw=typeof raw==='string'&&raw.length<=262144?raw:'';
+   try{research.triage=ACDocResearch.intake(raw,research.tasks);researchError='';return {ok:true,note:'Triagem estrutural concluída. Candidatos ainda não verificados.'}}catch(e){researchError=String(e.message||e);return {ok:false,note:researchError}}
+  }
+  function researchPanel(){
+   const r=research,top='<section class="card"><div class="eyebrow">EXPANSÃO DOCUMENTAL</div><h2>Central de pesquisa</h2><button class="secondary" data-a="edResearchBack">Voltar à Central</button><button class="secondary" data-a="edResearch">Reconsultar acervo</button><p>Pesquisa e triagem não liberam recortes para produção. Aceitação exige revisão documental e migração explícita do catálogo.</p></section>';
+   if(!r)return top+'<section class="card"><p>'+esc(researchError||'Consulta indisponível.')+'</p></section>';
+   const opt=(v,t,c)=>'<option value="'+esc(v)+'"'+(v===c?' selected':'')+'>'+esc(t)+'</option>',gap=r.rows.filter(x=>x.stage==='lacuna').length;
+   const summary='<section class="card"><h2>Cobertura documental</h2><div class="ed-metric"><strong>'+gap+'/'+r.rows.length+'</strong><span>competências sem recorte</span></div><p class="note">Inventário '+esc(r.asOf)+' · prioridade heurística: fonte, itens, prioridade histórica, déficit e atenção normativa.</p>'+Object.entries(labels).map(([k,v])=>{const all=r.rows.filter(x=>x.track===k);return '<article class="ed-record"><strong>'+esc(v)+'</strong><p>'+all.filter(x=>x.stage==='lacuna').length+' lacunas / '+all.length+' competências</p></article>'}).join('')+'</section>';
+   const controls='<section class="card ed-review"><h2>Configurar pesquisa</h2><label for="edResearchTrack">Trilha</label><select id="edResearchTrack">'+opt('all','Todas',r.track)+Object.entries(labels).map(([k,v])=>opt(k,v,r.track)).join('')+'</select><label for="edResearchStage">Escopo</label><select id="edResearchStage">'+[['lacuna','Sem recorte aceito'],['expansao','Ampliar recortes existentes'],['all','Todas as competências']].map(([k,v])=>opt(k,v,r.stage)).join('')+'</select><label for="edResearchLimit">Competências (1–12)</label><input id="edResearchLimit" type="number" min="1" max="12" step="1" value="'+r.limit+'"><button class="primary" data-a="edResearchBuild">Gerar pesquisa</button></section>';
+   const tasks='<section class="card ed-review"><h2>Encomenda · '+r.tasks.length+' competências</h2>'+r.tasks.map(x=>'<article class="ed-record"><strong>'+esc(labels[x.track])+' · '+esc(x.competency)+'</strong><small>Prioridade '+x.score+' · déficit '+x.deficit+' · '+(x.legal?'atenção normativa':'pesquisa de conteúdo')+'</small><details><summary>Pistas bibliográficas (não validadas para este recorte)</summary>'+x.leads.map(l=>'<p><strong>'+esc(l.title)+'</strong> · '+esc(l.status)+' — '+esc(l.gap)+'</p>').join('')+(x.authors.length?'<p>Autores históricos a confirmar: '+esc(x.authors.join(', '))+'</p>':'')+(!x.leads.length&&!x.authors.length?'<p>Localizar fonte primária específica.</p>':'')+'</details></article>').join('')+(r.tasks.length?'<label for="edResearchOrder">Prompt de pesquisa documental</label><textarea id="edResearchOrder" readonly rows="14">'+esc(ACDocResearch.order(r.tasks))+'</textarea><button class="primary" data-a="edResearchCopy">Copiar encomenda de pesquisa</button>':'<p>Nenhuma competência neste filtro.</p>')+'</section>';
+   const triage='<section class="card ed-review"><h2>Triagem de retorno</h2><p>Importação local de candidatos; não altera biblioteca, banco ou aprovação.</p><label for="edResearchRaw">JSON retornado pela pesquisa</label><textarea id="edResearchRaw" rows="8" maxlength="262144">'+esc(r.raw)+'</textarea><button class="primary" data-a="edResearchIntake">Conferir estrutura</button>'+(researchError?'<p class="note">'+esc(researchError)+'</p>':'')+(r.triage?'<p>'+r.triage.candidates.length+' candidatos · '+r.triage.unanswered.length+' tarefas sem retorno · '+r.triage.candidates.filter(c=>c.access==='pendente').length+' acessos pendentes.</p>'+r.triage.candidates.map(c=>'<article class="ed-record"><strong>'+esc(c.title)+'</strong><p>'+esc(c.issuer)+' · '+esc(c.edition)+' · '+esc(c.access)+'</p><p>'+esc(c.url)+'</p><p>'+esc(c.locator||'Sem localizador')+' · '+esc(c.claim||'Sem afirmação')+'</p><small>'+esc(c.limitations)+'</small></article>').join('')+'<label for="edResearchExport">Retorno de triagem para revisão humana</label><textarea id="edResearchExport" readonly rows="10">'+esc(JSON.stringify(r.triage,null,2))+'</textarea><button class="secondary" data-a="edResearchExportCopy">Copiar candidatos para revisão</button>':'')+'</section>';
+   return top+summary+controls+tasks+triage;
+  }
+
   const access=()=>ready&&state.role!=='none';
   function entry(){return access()?'<section class="card ed-entry"><div class="eyebrow">CONTENT FACTORY</div><h2>Central Editorial</h2><p>Ambiente privado · '+(state.role==='admin'?'Administração':'Revisão')+'</p><button class="primary" data-a="edOpen">Abrir Central Editorial</button></section>':error?'<section class="card"><p>Não foi possível consultar a autorização editorial.</p><button class="secondary" data-a="edAccess">Verificar acesso editorial</button></section>':''}
   function render(){
-   const head='<section class="card ed-hero"><div class="eyebrow">CONTENT FACTORY · 0.13.4</div><h1>Central Editorial</h1><p>Ambiente de produção separado da jornada de estudos.</p><button class="secondary" data-a="edRefresh">Atualizar autorização e dados</button><button class="secondary" data-a="tab" data-v="journey">Voltar à jornada</button></section>';
+   const head='<section class="card ed-hero"><div class="eyebrow">CONTENT FACTORY · 0.13.5</div><h1>Central Editorial</h1><p>Ambiente de produção separado da jornada de estudos.</p><button class="secondary" data-a="edRefresh">Atualizar autorização e dados</button><button class="secondary" data-a="tab" data-v="journey">Voltar à jornada</button></section>';
    if(!access())return head+'<section class="card"><h2>Acesso não confirmado</h2><p>Atualize ou retorne à jornada. Nenhum dado editorial é exibido.</p></section>';
+   if((research||researchError)&&state.role==='admin')return head+researchPanel();
    if((plannerSnapshot||plannerError)&&state.role==='admin')return head+plannerPanel();
    if(desk&&state.role==='admin')return head+deskPanel();
    if(station)return head+stationPanel();
    if(state.role==='reviewer')return head+'<section class="card"><div class="eyebrow">REVISÃO</div><h2>Meu escopo autorizado</h2><p>'+state.tracks.map(t=>esc(labels[t])).join(' · ')+'</p><p class="note">Abra sua fila para resolver as questões atribuídas.</p><button class="primary" data-a="edStation">Abrir estação de revisão</button></section>';
-   return head+'<section class="card"><div class="eyebrow">ADMINISTRAÇÃO</div><h2>Planejamento de lotes</h2><button class="primary" data-a="edPlanner">Abrir planejador inteligente</button><button class="secondary" data-a="edDesk">Abrir mesa de publicação</button><button class="primary" data-a="edStation">Abrir estação de revisão</button><div class="ed-metric"><strong>'+state.batch_count+'</strong><span>lotes registrados</span></div><label for="edCode">Código do lote</label><input id="edCode" maxlength="9" placeholder="CF-001" autocomplete="off"><label for="edTitle">Título</label><input id="edTitle" maxlength="100" placeholder="Lote experimental" autocomplete="off"><button class="primary" data-a="edCreate">Criar lote vazio</button><p class="note">Crie um lote vazio para começar. A publicação exige pareceres válidos e autorização na mesa.</p></section>'+importPanel()+'<section class="card"><h2>Lotes recentes</h2>'+
+   return head+'<section class="card"><div class="eyebrow">ADMINISTRAÇÃO</div><h2>Planejamento de lotes</h2><button class="secondary" data-a="edResearch">Abrir central de pesquisa documental</button><button class="primary" data-a="edPlanner">Abrir planejador inteligente</button><button class="secondary" data-a="edDesk">Abrir mesa de publicação</button><button class="primary" data-a="edStation">Abrir estação de revisão</button><div class="ed-metric"><strong>'+state.batch_count+'</strong><span>lotes registrados</span></div><label for="edCode">Código do lote</label><input id="edCode" maxlength="9" placeholder="CF-001" autocomplete="off"><label for="edTitle">Título</label><input id="edTitle" maxlength="100" placeholder="Lote experimental" autocomplete="off"><button class="primary" data-a="edCreate">Criar lote vazio</button><p class="note">Crie um lote vazio para começar. A publicação exige pareceres válidos e autorização na mesa.</p></section>'+importPanel()+'<section class="card"><h2>Lotes recentes</h2>'+
    (state.batches.length?state.batches.map(b=>'<article class="ed-record"><strong>'+esc(b.id)+' · '+esc(b.title)+'</strong><small>'+esc(states[b.status]||b.status)+'</small></article>').join(''):'<p>Nenhum lote registrado.</p>')+
-   '</section><section class="card"><h2>Auditoria recente</h2>'+(state.events.length?state.events.map(e=>'<article class="ed-record"><strong>'+esc(events[e.event_type]||e.event_type)+(e.batch_id?' · '+esc(e.batch_id):'')+(Number.isInteger(e.item_count)?' · '+e.item_count+' itens':'')+'</strong><small>'+esc(e.created_at)+'</small></article>').join(''):'<p>Nenhum evento registrado.</p>')+'</section><section class="card"><h2>Próximas etapas</h2><p>A central documental será integrada na próxima etapa.</p></section>';
+   '</section><section class="card"><h2>Auditoria recente</h2>'+(state.events.length?state.events.map(e=>'<article class="ed-record"><strong>'+esc(events[e.event_type]||e.event_type)+(e.batch_id?' · '+esc(e.batch_id):'')+(Number.isInteger(e.item_count)?' · '+e.item_count+' itens':'')+'</strong><small>'+esc(e.created_at)+'</small></article>').join(''):'<p>Nenhum evento registrado.</p>')+'</section><section class="card"><h2>Próximas etapas</h2><p>A central documental organiza pesquisa e triagem; a biblioteca aceita permanece versionada.</p></section>';
   }
-  return Object.freeze({load,reset,add,access,entry,render,preview,commitPreview,discard,hasPreview,stationList,stationOpen,stationAct,stationBack,deskList,deskOpen,deskAct,deskBack,plannerLoad,plannerBuild,plannerBack});
+  return Object.freeze({load,reset,add,access,entry,render,preview,commitPreview,discard,hasPreview,stationList,stationOpen,stationAct,stationBack,deskList,deskOpen,deskAct,deskBack,plannerLoad,plannerBuild,plannerBack,researchLoad,researchBack,researchBuild,researchIntake});
  }
  return Object.freeze({create});
 })();
