@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),FX=require('../study-fx.js');
+const a=FX.model({before:{xp:92,done:9},after:{xp:107,done:10},xp:15,ok:true,goal:10});
+assert.deepEqual(a.milestones,['mission','level']);assert.equal(a.from,0);assert.equal(a.to,7);assert.equal(a.total,107);assert.equal(a.level,2);
+const h=FX.render(a);assert(h.includes('Nível 2 alcançado!')&&h.includes('também concluiu')&&h.includes('+15 XP')&&h.includes('aria-valuenow="7"')&&h.includes('107 XP total'));
+const b=FX.model({before:{xp:20,done:0},after:{xp:20,done:1},xp:0,ok:false,goal:10});
+assert.equal(b.ok,false);assert.equal(b.from,20);assert.equal(b.to,20);assert.deepEqual(b.milestones,[]);assert(FX.render(b).includes('Hora de revisar')&&!FX.render(b).includes('ac-fx-sparks'));
+const c=FX.model({before:{xp:95,done:9},after:{xp:105,done:10},xp:10,ok:true,goal:10,celebrations:false});
+assert(!FX.render(c).includes('ac-fx-achieve')&&!FX.render(c).includes('ac-fx-sparks')&&FX.render(c).includes('105 XP total'));
+const cls=()=>{const s=new Set();return {contains:x=>s.has(x),add:x=>s.add(x)}};const el={classList:cls()},option={classList:cls()},title={classList:cls()},container={querySelector:s=>s==='.ac-fx'?el:s==='.option.good'?option:title};
+assert(FX.animate(container,a));assert(!FX.animate(container,a));assert(el.classList.contains('ac-fx-motion')&&option.classList.contains('ac-fx-confirmed'));
+FX.enter(container);assert(title.classList.contains('ac-fx-enter'));const no={classList:cls()};assert(FX.animate({querySelector:()=>no},c));assert(!no.classList.contains('ac-fx-motion'));
+const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),cloud=read('cloud.js'),html=read('index.html');
+new vm.Script(cloud);assert(html.indexOf('study-fx.js?v=0141')<html.indexOf('cloud.js?v=0141'));
+assert(cloud.indexOf("if(!saved)throw Error('Resposta não confirmada')")<cloud.indexOf('studyFX=ACStudyFX.model'));
+assert(cloud.includes("if(fresh&&typeof ACStudyFX")&&cloud.includes('ACStudyFX.animate(app,studyFX)')&&cloud.includes("screen='result'"));
+assert(read('study-fx.css').includes('prefers-reduced-motion:reduce'));
+console.log('PASS: truthful XP, threshold crossing, dual milestone, neutral error, visual opt-out, one-shot motion, feedback wiring and result state');
