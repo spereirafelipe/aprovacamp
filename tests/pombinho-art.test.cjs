@@ -11,4 +11,4 @@ for(const s of [detailed,light])for(const [name,clip] of Object.entries(M.clips)
 let markup='',map=new Map();const host={set innerHTML(v){markup=v},get innerHTML(){return markup},querySelector:()=>fakeSvg(markup)},container={querySelector:()=>host};
 const p=P.create({behavior:B,motion:M,rig:detailed,lightRig:light,storage:{getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v)},reduced:()=>true,hidden:()=>false});assert.equal(p.preferences().art,'detailed');assert(p.mount(container,'idle'));assert.equal(markup,detailed);p.configure({art:'light'});assert(p.mount(container,'celebrate'));assert.equal(markup,light);assert.equal(JSON.parse([...map.values()][0]).art,'light');assert.equal(P.preferences({art:'bad'}).art,'detailed');
 assert(read('cloud.js').includes('data-a="pombinhoArt"'));
-console.log('PASS: scalable art, preserved joints, references, 9 motion clips in both models, preference and room alignment viewBox');
+console.log('PASS: scalable art, preserved joints, references, 12 motion clips in both models, preference and room alignment viewBox');
