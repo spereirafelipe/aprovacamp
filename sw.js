@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='aprovacamp-static-v0150';
+const CACHE='aprovacamp-static-v0151';
 const OFFLINE=new URL('offline.html',self.registration.scope).href;
 const AUDIO=[...['correct','incorrect','xp','mission','level'].map(e=>'assets/audio/'+e+'.mp3'),...['confirm','curious','happy','surprise','cozy','celebrate'].map(e=>'assets/pombinho/cozy_'+e+'.mp3')].map(e=>new URL(e,self.registration.scope).href);
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll([OFFLINE,...AUDIO])).then(()=>self.skipWaiting()))});
