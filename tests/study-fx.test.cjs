@@ -10,7 +10,7 @@ const cls=()=>{const s=new Set();return {contains:x=>s.has(x),add:x=>s.add(x)}};
 assert(FX.animate(container,a));assert(!FX.animate(container,a));assert(el.classList.contains('ac-fx-motion')&&option.classList.contains('ac-fx-confirmed'));
 FX.enter(container);assert(title.classList.contains('ac-fx-enter'));const no={classList:cls()};assert(FX.animate({querySelector:()=>no},c));assert(!no.classList.contains('ac-fx-motion'));
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8'),cloud=read('cloud.js'),html=read('index.html');
-new vm.Script(cloud);assert(html.indexOf('study-fx.js?v=0141')<html.indexOf('cloud.js?v=0141'));
+new vm.Script(cloud);assert(html.indexOf('study-fx.js?v=0150')<html.indexOf('cloud.js?v=0150'));
 assert(cloud.indexOf("if(!saved)throw Error('Resposta não confirmada')")<cloud.indexOf('studyFX=ACStudyFX.model'));
 assert(cloud.includes("if(fresh&&typeof ACStudyFX")&&cloud.includes('ACStudyFX.animate(app,studyFX)')&&cloud.includes("screen='result'"));
 assert(read('study-fx.css').includes('prefers-reduced-motion:reduce'));

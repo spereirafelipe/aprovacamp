@@ -15,7 +15,7 @@ function render(m){
  const title=m.ok?'Boa, continue assim!':'Hora de revisar';
  const xp=m.xp>0?'<span class="ac-fx-xp" aria-label="'+m.xp+' XP conquistados">+'+m.xp+' XP</span>':'<span class="ac-fx-xp ac-fx-xp-neutral">+0 XP</span>';
  return '<section class="ac-fx '+(m.ok?'ac-fx-correct':'ac-fx-review')+(big?' ac-fx-milestone':'')+'" aria-label="Resultado e progresso da resposta">'+
- '<div class="ac-fx-head"><span class="ac-fx-capi"><img src="icons/capi.svg" alt="" width="64" height="54"></span><div class="ac-fx-copy"><strong>'+title+'</strong><span>'+message+'</span></div>'+xp+'</div>'+
+ '<div class="ac-fx-head"><span class="ac-fx-capi" data-pombinho-host><img src="icons/pombinho.svg" alt="" width="64" height="54"></span><div class="ac-fx-copy"><strong>'+title+'</strong><span data-pombinho-message>'+message+'</span></div>'+xp+'</div>'+
  (big?'<div class="ac-fx-achieve"><span class="ac-fx-achieve-mark" aria-hidden="true">✦</span><div><strong>'+(win?'Nível '+m.level+' alcançado!':'Meta diária concluída!')+'</strong><span>'+(win&&mission?'E você também concluiu a meta de hoje.':win?'Um novo marco de dedicação.':'Seu esforço de hoje fez a diferença.')+'</span></div></div>':'')+
  '<div class="ac-fx-meter-label"><span>Nível '+m.level+'</span><span>'+m.to+' / 100 XP · '+m.total+' XP total</span></div><div class="ac-fx-meter" role="progressbar" aria-label="Progresso para o próximo nível" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+m.to+'"><i style="--ac-fx-from:'+m.from+'%;--ac-fx-to:'+m.to+'%;width:'+m.to+'%"></i></div>'+
  (m.goal?'<div class="ac-fx-daily"><span>Meta de hoje</span><span>'+Math.min(m.done,m.goal)+' / '+m.goal+' questões</span></div>':'')+

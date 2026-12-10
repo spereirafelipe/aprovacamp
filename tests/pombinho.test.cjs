@@ -1,0 +1,22 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
+const B=require('../pombinho-behavior.js'),M=require('../pombinho-motion.js'),P=require('../pombinho.js'),root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
+let s=B.initial(),step=(e,p={})=>{const r=B.transition(s,e,p);s=r.state;return r.effect};
+assert.equal(step({type:'answer',now:1,id:'pending',confirmed:false}).kind,'ignored');
+assert.equal(step({type:'question',now:2}).kind,'quiet');
+assert.equal(step({type:'answer',id:'a',now:3,confirmed:true,ok:false}).kind,'incorrect');
+assert.equal(step({type:'answer',id:'a',now:4,confirmed:true,ok:false}).kind,'ignored');
+step({type:'answer',id:'b',now:5,confirmed:true,ok:false});
+assert.equal(step({type:'answer',id:'c',now:6,confirmed:true,ok:false}).kind,'strategy');
+assert.equal(step({type:'answer',id:'d',now:7,confirmed:true,ok:true,level:true,mission:true}).kind,'both');
+assert.equal(step({type:'sync',now:8}).kind,'quiet');
+assert(M.sample('celebrate',.8).wing>0);assert.equal(M.sample('sleep',1,{reduced:true}).eye,0);
+let time=10000,paused=0,played=0;class FakeAudio{constructor(url){this.url=url}play(){played++;return Promise.resolve()}pause(){paused++}}
+const storage=new Map(),adapter={getItem:k=>storage.get(k),setItem:(k,v)=>storage.set(k,v)},p=P.create({behavior:B,motion:M,clock:()=>time,storage:adapter,AudioClass:FakeAudio,hidden:()=>false,reduced:()=>true});
+assert.equal(p.preferences().voice,false);p.event('nest');p.configure({voice:true,voiceVolume:.4});time+=8000;const tap=p.event('tap',{}, {allowVoice:true});assert.equal(tap.audio[0].key,'cozy_curious');assert(p.playVoice(tap));assert.equal(played,1);p.stopVoice();assert.equal(paused,1);assert.equal(P.create({behavior:B,motion:M,storage:adapter}).preferences().voiceVolume,.4);
+time+=1000;assert.equal(p.event('tap',{}, {allowVoice:true}).kind,'quiet');p.reset();time+=30000;p.event('question');assert.equal(p.event('tap',{}, {allowVoice:true}).kind,'quiet');
+const cloud=read('cloud.js'),html=read('index.html'),room=read('experience.js');for(const f of ['pombinho.js','pombinho-motion.js','pombinho-behavior.js','pombinho-rig.js','cloud.js','experience.js'])new vm.Script(read(f),{filename:f});
+assert(html.indexOf('pombinho.js?v=0150')<html.indexOf('cloud.js?v=0150'));assert(cloud.includes("pombinhoEvent('answer',{id:'attempt:'+saved.id,confirmed:true")&&cloud.indexOf("if(!saved)throw Error('Resposta não confirmada')")<cloud.indexOf("pombinhoEvent('answer'"));
+assert(!cloud.includes('icons/capi.svg')&&!read('study-fx.js').includes('icons/capi.svg'));assert(room.includes('icons/pombinho.svg')&&room.includes("has('glasses')")&&room.includes("has('hat')"));
+assert(cloud.includes('pombinhoNest()')&&cloud.includes('pombinho?.reset()')&&cloud.includes('pombinho?.stopVoice()'));assert(read('pombinho.css').includes('prefers-reduced-motion:reduce'));
+for(const n of B.intents)assert(fs.statSync(path.join(root,'assets/pombinho/cozy_'+n+'.mp3')).size>1000);
+console.log('PASS: lab behavior, confirmed answers, duplicate and error handling, voice opt-in, interruption, local settings, motion, Ninho wiring, preserved accessories and audio assets');
